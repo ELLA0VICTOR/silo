@@ -283,6 +283,17 @@ All run logs and JSON reports are in [`evidence/`](evidence/).
 
 Atlantic supports Cancun opcodes (`PUSH0`, `TSTORE`, `MCOPY`), so the canonical contracts deploy unchanged. Every address is also in [`deployments/atlantic.json`](deployments/atlantic.json).
 
+**Source verification.** These are source-verified on pharosscan:
+- the escrow
+- both ERC-8004 registries and their implementations
+- TestUSD
+
+DemoSeller, the collector and the registry bootstrap could not be verified there. Pharosscan's verification firewall rejects any upload containing two ordinary lines of Solidity (HTTP 403, from the website form too):
+- OpenZeppelin SafeERC20's `token.allowance(address(this), spender)`
+- DemoSeller's `bool public online = true;`
+
+Their source is in this repo. `npm run verify:source` rebuilds every contract and checks it against the deployed creation bytecode, byte for byte.
+
 ---
 
 ## Run it
@@ -298,8 +309,10 @@ npm run dev                      # app at http://localhost:5173 (landing) and /a
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | 10 tests: the 0x53 spec vector, payment IDs against the escrow, job states, planner |
+| `npm test` | 17 tests: the 0x53 spec vector, payment IDs against the escrow, job states, planner, wallet limit, sponsor routing |
 | `npm run verify` | Boundary verification: dry run by default, `--send` for evidence mode ([below](#boundary-verification)) |
+| `npm run allowlist` | Read-only: which Silo contracts Pharos's TargetedSponsor has allowlisted, and who pays for each |
+| `npm run verify:source` | Check every local build against the deployed bytecode; `--send` publishes the source on pharosscan |
 | `npm run typecheck:core` | Typecheck the engine and scripts |
 | `npm run new-wallet` | Write a fresh testnet key to `.env` (git-ignored) |
 | `npm run agent -- --sandbox --watch` | Headless Autopilot: create demo jobs, then close them out |
@@ -323,6 +336,8 @@ silo/
 │   ├── sponsored.ts          0x53 RLP codec, sender and payer digests, signing, willPay prediction
 │   ├── preflight.ts          Sponsor decision, allowance, body simulation, gas sizing
 │   ├── send.ts               The only write path; consented self-pay fallback
+│   ├── sponsors.ts           Sponsor routing: TargetedSponsor when allowlisted, else FaucetSponsor
+│   ├── limits.ts             Per-wallet limit: 60 sponsored writes per rolling 24 hours, from the nonce
 │   ├── attribute.ts          Fee attribution from balances
 │   ├── closeout.ts           Activation, jobs, states, allowed writes, planner
 │   ├── jobs.ts               Escrow payments and EIP-3009 authorizations
@@ -361,7 +376,14 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 
 - **Why a sandbox seller.** Pharos's x402 integration uses the `exact` scheme (immediate payment, no escrow), so no live service on Atlantic leaves holds to reclaim. Silo uses the canonical `AuthCaptureEscrow` that the x402 auth-capture scheme specifies, and a clearly labelled test seller to create real on-chain holds.
 - **Why TestUSD.** The Atlantic test USDC (`0xE0BE…4ec8`) has no EIP-3009 and a restricted mint, so it cannot fund reproducible escrow payments. TestUSD implements EIP-3009 with an open test mint.
-- **Why FaucetSponsor for the app.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei). FaucetSponsor is permissionless; the A/B/C boundary verification runs on Step 2's ChallengeSponsor.
+- **Which sponsor pays.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei), so Silo uses Pharos's sponsors.
+  - Before every write, it checks whether TargetedSponsor allowlists the target contract. If so, TargetedSponsor pays; otherwise it falls back to the permissionless FaucetSponsor.
+  - The app switches over by itself when Pharos approves a contract. Each activity entry names the sponsor that paid.
+  - The A/B/C boundary verification runs on Step 2's ChallengeSponsor.
+- **Silo's own limit.** TargetedSponsor pays for every caller and has no per-wallet quota, so Silo caps each wallet at 60 sponsored writes per rolling 24 hours.
+  - The count comes from the wallet's on-chain nonce, so reloads, other devices and the CLI cannot reset it.
+  - At the limit, nothing is sent, and the user gets the same Wait / Pay myself / Cancel choice as for an exhausted allowance.
+  - The limit binds Silo's app and agent; the contracts themselves are open, as on any public chain.
 - **What preflight cannot do.** A prediction can be overtaken by another transaction before inclusion (the bonus race). Silo serialises its own writes, re-predicts at signing, and attributes the outcome afterwards.
 
 ---

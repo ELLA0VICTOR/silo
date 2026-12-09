@@ -107,7 +107,7 @@ See [`deployments/atlantic.json`](deployments/atlantic.json) and the README's co
 
 ```bash
 npm install
-npm test                              # 10 tests: 0x53 spec vector and close-out logic
+npm test                              # 17 tests: 0x53 spec vector, close-out logic, wallet limit, sponsor routing
 npm run contracts:setup && npm run contracts:test
 npm run agent -- --sandbox --watch    # with a funded testnet key in .env
 npm run verify                        # dry run with the assigned pack in cohort_100.env
