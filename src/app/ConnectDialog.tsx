@@ -26,7 +26,7 @@ function Step({ index, title, body, done, children }: { index: number; title: st
 export function ConnectDialog({ owner, onOwner, onAgent, onImport, onClose }: {
   owner: Owner | null
   onOwner: (owner: Owner) => void
-  onAgent: (wallet: Wallet) => void
+  onAgent: (wallet: Wallet, key: `0x${string}`) => void
   onImport: (wallets: Wallet[]) => void
   onClose: () => void
 }) {
@@ -50,7 +50,8 @@ export function ConnectDialog({ owner, onOwner, onAgent, onImport, onClose }: {
     setBusy('agent')
     setError(null)
     try {
-      onAgent(agentWallet(await deriveAgent(owner), owner.address))
+      const { account, key } = await deriveAgent(owner)
+      onAgent(agentWallet(account, owner.address), key)
     } catch (e) {
       setError(isUserRejection(e) ? 'Signature was cancelled. Nothing was created.' : `Could not sign: ${(e as Error).message.split('\n')[0]}`)
     } finally {
@@ -83,7 +84,7 @@ export function ConnectDialog({ owner, onOwner, onAgent, onImport, onClose }: {
                 )}
           </Step>
           <Step index={2} title="Create your agent wallet" done={false}
-            body="Sign one free message. Silo derives the agent's key from it in this tab; reconnecting the same wallet restores the same agent. Nothing is stored or sent.">
+            body="Sign one free message. Silo derives the agent's key from it and keeps it in this browser, so a reload keeps you connected. Disconnect removes it; reconnecting the same wallet restores the same agent on any device.">
             <button onClick={() => void createAgent()} disabled={!owner || Boolean(busy)} className={primary}>{busy === 'agent' && <Spinner />}Sign to create agent</button>
           </Step>
         </div>

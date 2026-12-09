@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createWalletClient, http, parseEther } from 'viem'
+import { privateKeyToAccount } from 'viem/accounts'
 import { FiArrowLeft, FiArrowUpRight, FiChevronDown, FiDroplet, FiKey, FiLogOut, FiPlus, FiRefreshCw } from 'react-icons/fi'
 import { atlantic, createAtlanticClient, rpcUrl } from '../../core/chain.ts'
 import { Logo } from '../components/Logo.tsx'
 import { ConnectDialog } from '../app/ConnectDialog.tsx'
-import { fundAgent, type Owner } from '../app/injected.ts'
+import { clearSession, fundAgent, loadSession, onAccountsChanged, restoreOwner, saveSession, type Owner } from '../app/injected.ts'
 import { ActivityPanel, AutopilotPanel, FallbackDialog, InboxPanel, SandboxPanel, SummaryCard } from '../app/panels.tsx'
 import { Spinner } from '../app/ui.tsx'
 import { useConsole } from '../app/useConsole.ts'
-import { DEMO_WALLET, shortAddress, type Wallet } from '../app/wallets.ts'
+import { agentWallet, DEMO_WALLET, shortAddress, type Wallet } from '../app/wallets.ts'
 import { PHAROS_FAUCET_URL } from '../site.ts'
 
 const reader = createAtlanticClient()
@@ -45,7 +46,7 @@ function WalletMenu({ wallets, active, onSelect, onLoad, onForget }: {
             <div className="flex border-t border-white/[.08]">
               <button onClick={() => { onLoad(); setOpen(false) }} className="flex flex-1 items-center gap-2 px-4 py-3 text-[13.5px] text-mute hover:text-paper"><FiPlus size={14} /> Connect wallet</button>
               {wallets.some((wallet) => wallet.account) && (
-                <button onClick={() => { onForget(); setOpen(false) }} className="flex items-center gap-2 px-4 py-3 text-[13.5px] text-mute hover:text-rose"><FiLogOut size={14} /> Forget keys</button>
+                <button onClick={() => { onForget(); setOpen(false) }} className="flex items-center gap-2 px-4 py-3 text-[13.5px] text-mute hover:text-rose"><FiLogOut size={14} /> Disconnect</button>
               )}
             </div>
           </div>
@@ -67,6 +68,25 @@ export default function AppPage() {
   useEffect(() => {
     document.title = 'Silo · App'
   }, [])
+
+  // Restore the agent session after a reload, and silently reconnect the owner wallet if it is still authorised.
+  useEffect(() => {
+    const session = loadSession()
+    if (!session) return
+    const agent = agentWallet(privateKeyToAccount(session.key), session.owner)
+    setWallets((list) => (list.some((w) => w.id === agent.id) ? list : [...list, agent]))
+    setActiveId(agent.id)
+    void restoreOwner(session.owner).then((restored) => { if (restored) setOwner(restored) })
+  }, [])
+
+  // If the user switches account or disconnects in their wallet, stop treating it as this agent's owner.
+  useEffect(() => onAccountsChanged((accounts) => {
+    setOwner((current) => {
+      if (!current) return current
+      const same = accounts.find((a) => a.toLowerCase() === current.address.toLowerCase())
+      return same ? current : null
+    })
+  }), [])
 
   const addWallets = useCallback((incoming: Wallet[]) => {
     setWallets((list) => [...list, ...incoming.filter((wallet) => !list.some((existing) => existing.id === wallet.id))])
@@ -116,7 +136,7 @@ export default function AppPage() {
           </div>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <WalletMenu wallets={wallets} active={active} onSelect={setActiveId} onLoad={() => setLoadOpen(true)}
-              onForget={() => { setWallets([DEMO_WALLET]); setActiveId(DEMO_WALLET.id); setOwner(null) }} />
+              onForget={() => { clearSession(); setWallets([DEMO_WALLET]); setActiveId(DEMO_WALLET.id); setOwner(null) }} />
             {state.readOnly && (
               <button onClick={() => setLoadOpen(true)} className="shrink-0 rounded-[12px] bg-white px-3.5 py-2 text-[13.5px] font-[620] text-[#09090b] shadow-[0_0_24px_rgba(255,255,255,0.1)] sm:px-4 sm:text-[14px]">
                 <span className="sm:hidden">Connect</span><span className="hidden sm:inline">Connect wallet</span>
@@ -161,7 +181,7 @@ export default function AppPage() {
         </div>
       </main>
 
-      {loadOpen && <ConnectDialog owner={owner} onOwner={setOwner} onAgent={(wallet) => addWallets([wallet])} onImport={addWallets} onClose={() => setLoadOpen(false)} />}
+      {loadOpen && <ConnectDialog owner={owner} onOwner={setOwner} onAgent={(wallet, key) => { if (wallet.owner) saveSession({ owner: wallet.owner, key }); addWallets([wallet]) }} onImport={addWallets} onClose={() => setLoadOpen(false)} />}
       <FallbackDialog state={state} />
     </div>
   )

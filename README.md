@@ -79,7 +79,7 @@ An agent without gas can do neither, so its money stays locked and its reviews n
 **Act as an agent, with your own browser wallet:**
 
 1. **Connect wallet.** Any browser wallet (MetaMask, Rabby, OKX, Bitget). Silo adds Pharos Atlantic to it if needed.
-2. **Sign to create your agent.** One free message. Silo derives a separate **agent wallet** from that signature, inside the page. Reconnecting the same wallet restores the same agent on any device; nothing is stored, sent or pasted.
+2. **Sign to create your agent.** One free message. Silo derives a separate **agent wallet** from that signature, inside the page. It is kept in this browser so a reload stays connected; **Disconnect** removes it, and reconnecting the same wallet restores the same agent on any device. Nothing to back up or paste.
 3. **Activate once.** If the agent is new, your wallet sends it 0.001 PHRS: a normal transfer, and the only transaction you pay for. Need test PHRS? Use the official [Pharos faucet](https://port.pharos.xyz/faucet).
 4. **Testnet sandbox → Pay for 3 jobs**, then **Autopilot on.** The agent reclaims the expired holds and rates the delivered job. Every write is a sponsored `0x53`; "Gas you paid" stays at 0.
 
