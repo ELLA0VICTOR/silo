@@ -1,86 +1,377 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" width="104" height="104" alt="Silo" />
+
 # Silo
 
-Gasless close-out for agents that pay. An agent that holds only stablecoins can reclaim expired escrow holds and rate delivered work from its own address on Pharos. Native sponsored transactions (type `0x53`) pay the gas.
+<p>
+  <img alt="Node.js 22+" src="https://img.shields.io/badge/NODE.JS-22%2B-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=24292f" />
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TYPESCRIPT-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=24292f" />
+  <img alt="React 19" src="https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=61DAFB&labelColor=24292f" />
+  <img alt="Vite 8" src="https://img.shields.io/badge/VITE-8-646CFF?style=for-the-badge&logo=vite&logoColor=white&labelColor=24292f" />
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/TAILWIND_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=06B6D4&labelColor=24292f" />
+</p>
+<p>
+  <img alt="Pharos Atlantic" src="https://img.shields.io/badge/PHAROS-ATLANTIC_688689-3DDC97?style=for-the-badge&labelColor=24292f" />
+  <img alt="Native 0x53" src="https://img.shields.io/badge/SPONSORED_TX-NATIVE_0x53-F7F7F8?style=for-the-badge&labelColor=24292f" />
+  <img alt="viem 2" src="https://img.shields.io/badge/VIEM-2-FFC517?style=for-the-badge&labelColor=24292f" />
+  <img alt="Solidity 0.8.28" src="https://img.shields.io/badge/SOLIDITY-0.8.28-8A8A93?style=for-the-badge&logo=solidity&logoColor=white&labelColor=24292f" />
+  <img alt="Foundry" src="https://img.shields.io/badge/FOUNDRY-FORGE-DEA584?style=for-the-badge&labelColor=24292f" />
+  <img alt="ERC-8004" src="https://img.shields.io/badge/ERC--8004-REPUTATION-BBA9E5?style=for-the-badge&labelColor=24292f" />
+  <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2DA44E?style=for-the-badge&labelColor=24292f" />
+</p>
 
-Built for the Pharos **Build Gasless** developer challenge (Atlantic testnet, chain ID 688689, Track 3).
+**Every paid job, closed out gasless.**
 
-## The problem
+An inbox for an AI agent's payments on Pharos.<br />
+Reclaim money stuck with sellers who never delivered, rate the ones who did, all from the agent's own address, with native sponsorship paying every fee.
 
-When an agent pays a seller through an escrow, two follow-up writes can only come from the payer's own address:
+[Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Verification](#boundary-verification) · [Fee attribution](#fee-attribution) · [Proof](#proof-on-atlantic) · [Run it](#run-it)
 
-| Write | Contract | Why nobody else can send it |
+</div>
+
+---
+
+## Contents
+
+- [What Silo is](#what-silo-is)
+- [Try it](#try-it)
+- [How it works](#how-it-works)
+- [Architecture](#architecture)
+- [Track 3 requirements](#track-3-requirements)
+- [Boundary verification](#boundary-verification)
+- [Fee attribution](#fee-attribution)
+- [Proof on Atlantic](#proof-on-atlantic)
+- [Run it](#run-it)
+- [Repository structure](#repository-structure)
+- [Agent and skill](#agent-and-skill)
+- [Design decisions and limits](#design-decisions-and-limits)
+- [Security](#security)
+- [Submission checklist](#submission-checklist)
+
+---
+
+## What Silo is
+
+Built for **Build Gasless on Pharos**, Track 3 (minimal gasless app or agent loop), on Atlantic testnet (chain ID 688689, baseline v18.0).
+
+AI agents increasingly pay for work themselves (data, translations, labelling) and hold only stablecoins. When payment goes through an escrow, two follow-up writes can **only** come from the agent's own address:
+
+| Situation | Write | Contract | Why no one else can send it |
+| --- | --- | --- | --- |
+| The seller never delivered and the hold expired | `reclaim(paymentInfo)` | `AuthCaptureEscrow` (commerce-payments v1.1, unmodified) | `onlySender(payer)` |
+| The seller delivered | `giveFeedback(...)` | ERC-8004 `ReputationRegistry` (unmodified) | The author is `msg.sender`; there is no relay or signature path |
+
+An agent without gas can do neither, so its money stays locked and its reviews never exist. Silo sends both as **native `0x53` sponsored transactions**: the agent stays `msg.sender`, a sponsor contract pays the fee, and Silo checks every write against the sponsor's real decision before signing, so it **never broadcasts a write it predicts will be refused or revert**.
+
+| Who | What they get |
+| --- | --- |
+| Agent owners | One inbox: what is locked, what to reclaim, what to rate, and proof of who paid every fee |
+| Agents | A headless loop (`npm run agent`) that closes out jobs on its own |
+| Pharos developers | A reusable engine and a skill in the `PharosNetwork/examples` format |
+
+---
+
+## Try it
+
+**Fastest path, no keys:** run the app and open `/app`. It starts on a read-only view of the demo agent, a wallet that really escrowed, reclaimed and rated payments on Atlantic.
+
+**Act as an agent, in three clicks:**
+
+1. **Load a wallet.** Drop an env file or paste a testnet key. Keys stay in the browser tab's memory only.
+2. **Testnet sandbox → Pay for 3 jobs.** This escrows three payments with a test seller; two holds expire after about a minute.
+3. **Autopilot on.** Silo reclaims the expired holds and rates the delivered job. Every write is sponsored; "Gas you paid" stays at 0.
+
+A **fresh account** works the same way: *New key* shows **Not activated**, one transfer of any amount activates it, and every write after that is sponsored. To see the fallback, tick *Drain the allowance faster*: when the sponsor would refuse, Silo stops and offers **Wait**, **Pay this one myself** or **Cancel**.
+
+---
+
+## How it works
+
+Each write runs through one pipeline, shared by the app's Autopilot and the CLI agent.
+
+```mermaid
+flowchart LR
+    T([Trigger<br/>Autopilot tick or user click]):::trigger --> A[Activation check<br/>eth_getProof isExist]:::read
+    A -->|not activated| ACT[Activate once<br/>one incoming transfer]:::warn
+    A -->|activated| R[Load jobs<br/>free batched reads]:::read
+    R --> C{Classify}:::logic
+    C -->|held| W[Schedule<br/>wait for expiry]:::idle
+    C -->|reclaimed or rated| S[Skip<br/>a write would revert]:::idle
+    C -->|expired| P[Plan<br/>reclaim largest first]:::logic
+    C -->|delivered| P2[Plan<br/>rate the seller]:::logic
+    P --> F
+    P2 --> F
+    F[Preflight<br/>faithful willPay, body simulation,<br/>allowance-aware gas]:::guard --> D{Sponsor<br/>will pay?}:::logic
+    D -->|call would revert| N[Not sent<br/>logged with reason]:::idle
+    D -->|allowance exhausted| FB[Fallback<br/>Wait / Self-pay / Cancel]:::warn
+    D -->|yes| G[Sign native 0x53<br/>agent is msg.sender]:::exec
+    G --> B[Broadcast<br/>and confirm]:::exec
+    B --> AT[Attribute fee<br/>sender balance N-1 vs N]:::evidence
+    FB -->|user consents| SP[Self-paid tx]:::warn --> AT
+    AT --> L[(Activity log<br/>and evidence JSON)]:::evidence
+
+    classDef trigger fill:#3ddc97,stroke:#3ddc97,color:#0a0a0b
+    classDef read fill:#111827,stroke:#3b82f6,color:#e5e7eb
+    classDef logic fill:#1c1917,stroke:#a99bff,color:#e5e7eb
+    classDef guard fill:#1c1917,stroke:#f7f7f8,color:#f7f7f8
+    classDef exec fill:#052e1c,stroke:#3ddc97,color:#e5e7eb
+    classDef evidence fill:#111111,stroke:#8a8a93,color:#e5e7eb
+    classDef warn fill:#2a2208,stroke:#facc15,color:#fde68a
+    classDef idle fill:#0b0b0c,stroke:#3f3f46,color:#a3a3ab
+```
+
+1. **Activation** is account existence in state (`eth_getProof(...).isExist`), not `nonce > 0`.
+2. **Reads are free**, batched through Multicall3, so the app polls well inside the public RPC's limit of 500 requests per 5 minutes.
+3. **The planner is deterministic**: money first (reclaim the largest expired hold), then ratings. No model chooses what is signed.
+4. **Preflight** predicts `willPay(PaymentContext)` with a non-zero `gasPrice` and a balance override (without `gasPrice` the node uses base fee 0 and fee-based policies approve calls the real transaction would be refused for), simulates the call body, and sizes gas to the estimate rather than a percentage buffer, because FaucetSponsor reserves `gasLimit × price` against the allowance.
+5. **Sign and send** one write at a time per sender, re-predicted at the exact gas limit that is signed.
+6. **Attribute** the fee from the sender's balance before and after the block. `receipt.payer` is not trusted: it names the sponsor even when the sender was charged.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Clients
+      direction TB
+      APP[Web app<br/>React, Vite, Tailwind]
+      CLI[Agent CLI<br/>npm run agent]
+      SK[Skill<br/>skills/silo-closeout]
+    end
+    subgraph Engine[core/ engine, TypeScript and viem]
+      direction TB
+      CL[closeout.ts<br/>jobs, states, planner]
+      JB[jobs.ts<br/>EIP-3009 authorizations]
+      SE[send.ts<br/>preflight, sign, send, attribute]
+      PF[preflight.ts + sponsored.ts<br/>0x53 codec, willPay prediction]
+      AB[attribute.ts<br/>who paid, from balances]
+    end
+    subgraph Atlantic[Pharos Atlantic]
+      direction TB
+      FS[FaucetSponsor]
+      TS[TargetedSponsor]
+      ESC[AuthCaptureEscrow v1.1<br/>+ ERC3009PaymentCollector]
+      REP[ERC-8004 Reputation<br/>+ Identity]
+      USD[TestUSD EIP-3009]
+      DS[DemoSeller fixture]
+    end
+    APP --> CL
+    CLI --> CL
+    SK -.documents.-> CLI
+    CL --> JB
+    CL --> SE
+    SE --> PF
+    SE --> AB
+    SE -->|0x53, payer = sponsor| FS
+    SE -.boundary runner.-> TS
+    SE -->|reclaim| ESC
+    SE -->|giveFeedback| REP
+    ESC --> USD
+    DS --> ESC
+```
+
+A reclaim, end to end:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Agent as Agent (holds no PHRS)
+    participant Silo as Silo engine
+    participant RPC as Atlantic RPC
+    participant Sponsor as FaucetSponsor
+    participant Escrow as AuthCaptureEscrow
+    Silo->>RPC: eth_call willPay(ctx) with gasPrice and balance override
+    RPC-->>Silo: true
+    Silo->>RPC: simulate reclaim(paymentInfo) and estimate gas
+    Silo->>Agent: sign sender digest of the 0x53 transaction
+    Silo->>RPC: eth_sendRawTransaction(0x53, payer = FaucetSponsor)
+    RPC->>Sponsor: willPay(ctx) during admission
+    RPC->>Escrow: reclaim, msg.sender = Agent
+    Escrow-->>Agent: refund of the expired hold
+    Silo->>RPC: balances at block N-1 and N
+    Silo-->>Agent: SPONSORED_SUCCESS, agent PHRS change 0
+```
+
+---
+
+## Track 3 requirements
+
+| Requirement | Where | Evidence |
 | --- | --- | --- |
-| `reclaim` an expired, uncaptured hold | `AuthCaptureEscrow` (commerce-payments v1.1) | `onlySender(payer)` |
-| Rate the delivered job | ERC-8004 `ReputationRegistry.giveFeedback` | The author is `msg.sender`, with no relay or signature path |
+| Address activation-status checks | Activation badge in the app; `activation()` in `core/closeout.ts` | Fresh session key shown **Not activated**, then **Activated** ([run log](evidence/app-live-run-exhaustion-and-activation.log)) |
+| A clear path through one-time activation | "Activate once" panel: a single transfer from another loaded wallet, or any faucet | Same run: one 0.001 PHRS transfer, then sponsored writes only |
+| Signing and submitting native 0x53 sponsored transactions | `core/sponsored.ts`, `core/send.ts`; spec test vector in `test/vector.test.ts` | Over 30 sponsored transactions; see [Proof](#proof-on-atlantic) |
+| Handling quota exhaustion during a session | Allowance meter, *Drain the allowance faster*, planner stop, `--on-exhausted` | Allowance ran out mid-session; next write **not sent** ([run log](evidence/app-live-run-exhaustion-and-activation.log), [agent report](evidence/)) |
+| Clear fallback or error states when sponsorship is rejected | Fallback dialog: amount still locked, reset time, Wait / Pay myself / Cancel | Consented self-pay `0x9e5a10b5…`, attributed `SELF_PAID` |
+| Documentation another developer can follow | This README, [`skills/silo-closeout/SKILL.md`](skills/silo-closeout/SKILL.md) | |
 
-An agent that holds no gas token cannot send either, so its money stays locked and its feedback is never recorded. Pharos native sponsorship keeps `msg.sender` as the agent while a sponsor pays the fee. Silo does that safely: it predicts the sponsor's decision and simulates each call before signing, so it never broadcasts a predicted rejection or revert.
+---
+
+## Boundary verification
+
+Required for every track: a boundary-verification script, confirmed receipts for at least two boundary cases, and a successful Account B control transaction.
+
+| Case | What is shown | Status |
+| --- | --- | --- |
+| Initial account and quota snapshot | A, B and C: activation, nonce, PHRS, sponsor state, at block 34255346 | **Done**: [`evidence/snapshot-initial-*.json`](evidence/) |
+| A. Identity and call isolation | C spoofing A through `payerData`; A changing target, selector, value or gas cap; A and B quotas untouched | Script in progress; runs when TargetedSponsor sponsorship is enabled for the pack |
+| B. Fee attribution and quota accounting | `run(0)` revert consuming quota, interleaved with a self-paid `willPay` call and a rejected request; who paid each fee | Script in progress; same dependency |
+| Account B control | A clean sponsored transaction from B with before and after snapshots | Same dependency |
+| C. Bonus: concurrent requests | Two simultaneous requests for one micro-pool slot; in-block order from `transactionIndex`; at most one approved, from quota and balance deltas, not receipt status | Script in progress; waiting for the micro-pool address |
+
+Expected protocol behaviour, already confirmed on Atlantic, is listed separately from discrepancies in [Fee attribution](#fee-attribution).
+
+---
+
+## Fee attribution
+
+Who paid is read from the **sender's balance** at block `N-1` and `N` (net of value transferred), never from `receipt.payer` and never from the shared vault alone.
+
+| Outcome | Who pays | Quota | Confirmed on Atlantic |
+| --- | --- | --- | --- |
+| Approved, call succeeds | Sponsor | Debited by `gasLimit × effective price` (not gas used) | Reclaim `0x27a2b648…`: buyer PHRS change 0, +5 tUSD |
+| Approved, call reverts | Sponsor | Still debited | Documented rule; reproduced by the boundary runner (`run(0)`) |
+| Refused by `willPay`, still included | **Sender** (status 0) | Not debited | `0xfc76e7a2…`: sender paid 34,872 gas; `receipt.payer` still names the sponsor |
+| Self-paid with consent (Silo fallback) | Sender | Not used | `0x9e5a10b5…`, attributed `SELF_PAID` |
+
+Classes reported by `core/attribute.ts`: `SPONSORED_SUCCESS`, `SPONSORED_APP_REVERT`, `SPONSORSHIP_REJECTED_SENDER_PAID`, `SELF_PAID`, `AMBIGUOUS_SAME_BLOCK`, `UNRECONCILED`.
+
+Two observations, recorded as expected behaviour rather than vulnerabilities: a refused sponsorship can be included and charged to the sender (stated in the challenge rules), and `receipt.payer` echoes the requested payer even when the sender paid.
+
+---
 
 ## Proof on Atlantic
 
-All three writes below were sponsored by FaucetSponsor, and the buyer's PHRS balance did not change:
+| Action | Transaction | Paid by |
+| --- | --- | --- |
+| Reclaim expired hold (+5 tUSD) | [`0x27a2b648…a67717f`](https://atlantic.pharosscan.xyz/tx/0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f) | FaucetSponsor |
+| Rate delivered job on ERC-8004 | [`0x7f2a1617…a96a27d`](https://atlantic.pharosscan.xyz/tx/0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d) | FaucetSponsor |
+| Self-paid fallback, with consent | [`0x9e5a10b5…69dc38a0`](https://atlantic.pharosscan.xyz/tx/0x9e5a10b52288203eca84413986a48c25a995ddc341ae994a4f1cc6e469dc38a0) | Sender |
+| First sponsored transaction at nonce 0 | [`0x2b081969…f4659ef7`](https://atlantic.pharosscan.xyz/tx/0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608) | FaucetSponsor |
+| Refused but included | [`0xfc76e7a2…aca9759e`](https://atlantic.pharosscan.xyz/tx/0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e) | Sender (status 0) |
+| Account B control | Added when the boundary runner completes | |
 
-| Action | Transaction |
-| --- | --- |
-| Reclaim an expired hold (+5 tUSD to the buyer) | [`0x27a2b648…a67717f`](https://atlantic.pharosscan.xyz/tx/0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f) |
-| Rate a delivered job on ERC-8004 | [`0x7f2a1617…a96a27d`](https://atlantic.pharosscan.xyz/tx/0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d) |
-| Mint test dollars | [`0xe837899c…402e31d`](https://atlantic.pharosscan.xyz/tx/0xe837899c0c41c004cd0b132f182e0c72d6c2cc417ffbaeb0585f94368402e31d) |
+All run logs and JSON reports are in [`evidence/`](evidence/).
 
-The full before and after snapshots are in [`evidence/`](evidence/). Deployed addresses are in [`deployments/atlantic.json`](deployments/atlantic.json).
+### Deployed contracts
 
-## Repository layout
+| Contract | Address | Source |
+| --- | --- | --- |
+| AuthCaptureEscrow | [`0x72decea3…bc4803fc`](https://atlantic.pharosscan.xyz/address/0x72decea30f89e6a694e7c2c8f05c5240bc4803fc) | commerce-payments v1.1.0, unmodified |
+| ERC3009PaymentCollector | [`0x493b0271…db66857c`](https://atlantic.pharosscan.xyz/address/0x493b027138525abcbbfe851ef7c92c59db66857c) | commerce-payments v1.1.0, unmodified |
+| ERC-8004 ReputationRegistry | [`0x85a144a4…6eeac53c`](https://atlantic.pharosscan.xyz/address/0x85a144a485493f2850206e4f3cc1a5e63eeac53c) | erc-8004-contracts, unmodified, behind a UUPS proxy |
+| ERC-8004 IdentityRegistry | [`0xcc7ccf28…d6e2e668`](https://atlantic.pharosscan.xyz/address/0xcc7ccf288ff3401dc569eca623315d3ed6e2e668) | erc-8004-contracts, unmodified, behind a UUPS proxy |
+| TestUSD | [`0x69d25acc…5ede40`](https://atlantic.pharosscan.xyz/address/0x69d25acc7cc5d5a0dfd06618d8a2aa86b85ede40) | `contracts/src/TestUSD.sol` (EIP-3009, open test mint) |
+| DemoSeller | [`0x7bb8b52a…df14ec`](https://atlantic.pharosscan.xyz/address/0x7bb8b52a1f942d0a83ac813e1d58ca8fa4df14ec) | `contracts/src/DemoSeller.sol` (testnet fixture) |
 
-| Path | Contents |
-| --- | --- |
-| `core/` | The engine (TypeScript, viem): 0x53 encoding and signing, sponsor prediction, preflight, fee attribution, and the one sponsored send path (`send.ts`) |
-| `contracts/` | Foundry project. `src/vendor/` holds the canonical escrow and ERC-8004 registries, unmodified. `src/` holds the test token, the ERC-8004 bootstrap and the demo seller fixture |
-| `scripts/` | Deploy, day-1 kill test, warmup experiment, ABI generation |
-| `test/` | The 0x53 codec checked against the official proposal test vector |
-| `src/` | The website (Vite, React, Tailwind) |
-| `evidence/`, `deployments/` | Confirmed on-chain results and addresses |
+Atlantic supports Cancun opcodes (`PUSH0`, `TSTORE`, `MCOPY`), so the canonical contracts deploy unchanged. Every address is also in [`deployments/atlantic.json`](deployments/atlantic.json).
+
+---
 
 ## Run it
 
-Requires Node.js 22 or later. [Foundry](https://getfoundry.sh) is only needed for the contracts.
+Requires Node.js 22 or later. [Foundry](https://getfoundry.sh) is needed only for the contracts.
 
 ```bash
+git clone https://github.com/ELLA0VICTOR/silo.git
+cd silo
 npm install
-npm test                         # 0x53 codec against the spec vector
-npm run typecheck:core
-npm run dev                      # website at http://localhost:5173
+npm run dev                      # app at http://localhost:5173 (landing) and /app
 ```
 
-Contracts:
+| Command | What it does |
+| --- | --- |
+| `npm test` | 0x53 codec against the official proposal test vector |
+| `npm run typecheck:core` | Typecheck the engine and scripts |
+| `npm run new-wallet` | Write a fresh testnet key to `.env` (git-ignored) |
+| `npm run agent -- --sandbox --watch` | Headless Autopilot: create demo jobs, then close them out |
+| `npm run silo -- preflight --from <address>` | Check one sponsored write before sending |
+| `npm run silo -- attribute <txHash>` | Who paid a transaction, from balances |
+| `npm run snapshot -- <pack.env> <label>` | Read-only account and quota snapshot |
+| `npm run contracts:setup` / `contracts:build` / `contracts:test` | Foundry: fetch forge-std, build, run 5 tests |
+| `npm run deploy` | Resumable deployment to Atlantic (records every hash) |
+| `npm run day1` | The day-1 sponsored mint, reclaim and rating |
 
-```bash
-npm run contracts:setup          # fetches forge-std once
-npm run contracts:build
-npm run contracts:test
+Set `PHAROS_RPC` in `.env` for a dedicated endpoint.
+
+---
+
+## Repository structure
+
+```
+silo/
+├── core/                     Engine (TypeScript, viem), shared by app, agent and scripts
+│   ├── chain.ts              Atlantic chain, addresses, batched client, raw RPC helper
+│   ├── sponsored.ts          0x53 RLP codec, sender and payer digests, signing, willPay prediction
+│   ├── preflight.ts          Sponsor decision, allowance, body simulation, gas sizing
+│   ├── send.ts               The only write path; consented self-pay fallback
+│   ├── attribute.ts          Fee attribution from balances
+│   ├── closeout.ts           Activation, jobs, states, allowed writes, planner
+│   ├── jobs.ts               Escrow payments and EIP-3009 authorizations
+│   └── generated.ts          ABIs and deployed addresses (npm run abi)
+├── contracts/                Foundry project
+│   ├── src/vendor/           commerce-payments v1.1.0 and ERC-8004, byte-for-byte
+│   ├── src/                  TestUSD, Erc8004Bootstrap, DemoSeller
+│   └── test/CloseOut.t.sol   Reclaim, rating and fixture tests
+├── scripts/                  agent, deploy, day1, snapshot, warmup, new-wallet, gen-abi
+├── skills/silo-closeout/     SKILL.md in the PharosNetwork/examples format
+├── src/                      Web app: landing page (/) and agent inbox (/app)
+├── test/                     Spec test vector
+├── evidence/                 Snapshots, run logs and session reports
+├── deployments/              atlantic.json
+└── docs/assets/              README assets
 ```
 
-On-chain scripts use a testnet-only key in `.env`. Never use a wallet that holds real assets.
+---
 
-```bash
-npm run new-wallet               # writes a fresh key to .env (git-ignored), then fund the printed address
-npm run silo -- preflight --from <address>
-npm run silo -- attribute <txHash>
-npm run day1                     # sponsored mint, reclaim and rating against the deployed contracts
+## Agent and skill
+
+`npm run agent` is the app's Autopilot without the browser: the same planner, preflight and attribution.
+
+```
+14:14:02  start      agent 0x1B5C…7200 · activated=true · 0.000203 of 0.01 PHRS sponsor allowance left today
+14:14:22  sponsored  reclaim job #6 (4 tUSD): SPONSORED_SUCCESS: fee 0.000076 PHRS paid by FaucetSponsor
+14:15:56  exhausted  reclaim job #7 (2.5 tUSD): sponsor allowance exhausted, nothing broadcast
 ```
 
-Set `PHAROS_RPC` in `.env` to use a dedicated endpoint. The public RPC allows 500 requests per 5 minutes.
+Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|self-pay`, `--max-self-pay`, `--score`, `--json`. Exit codes: `0` done, `2` error, `3` stopped on exhaustion. Full reference in [`skills/silo-closeout/SKILL.md`](skills/silo-closeout/SKILL.md), written in the same format as `PharosNetwork/examples/skills/x402-pharos`.
 
-## Status
+---
 
-Done:
-- The engine.
-- The contracts, deployed on Atlantic.
-- The day-1 sponsored reclaim and rating.
-- The website.
+## Design decisions and limits
 
-In progress:
-- The close-out console (`/app`).
-- The Autopilot agent mode.
-- The boundary-verification runner (`npm run verify`): cases A and B, the Account B control, and bonus C.
+- **Why a sandbox seller.** Pharos's x402 integration uses the `exact` scheme (immediate payment, no escrow), so no live service on Atlantic leaves holds to reclaim. Silo uses the canonical `AuthCaptureEscrow` that the x402 auth-capture scheme specifies, and a clearly labelled test seller to create real on-chain holds.
+- **Why TestUSD.** The Atlantic test USDC (`0xE0BE…4ec8`) has no EIP-3009 and a restricted mint, so it cannot fund reproducible escrow payments. TestUSD implements EIP-3009 with an open test mint.
+- **Why FaucetSponsor for the app.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei). FaucetSponsor is permissionless; the pack's TargetedSponsor is used for boundary verification.
+- **What preflight cannot do.** A prediction can be overtaken by another transaction before inclusion (the bonus race). Silo serialises its own writes, re-predicts at signing, and attributes the outcome afterwards.
 
-## Licence
+---
 
-MIT. Vendored contracts keep their own licences (see [`contracts/src/vendor/README.md`](contracts/src/vendor/README.md)).
+## Security
+
+- Keys never leave the machine. In the app they are held in memory only; scripts read them from git-ignored files (`.env`, `*.env`) and never print them.
+- Use testnet keys only. The A/B/C pack is not committed.
+- Every write is preflighted; anything predicted to be refused or to revert is not broadcast.
+
+---
+
+## Submission checklist
+
+| Pharos asked for | Where |
+| --- | --- |
+| Reusable source code | [`core/`](core/), [`contracts/`](contracts/), [`scripts/agent.ts`](scripts/agent.ts), [`skills/`](skills/) |
+| README: what was built, intended use, how to run | This file |
+| Verification scripts and exact commands | [Run it](#run-it); boundary runner in progress |
+| Initial account and quota snapshots | [`evidence/snapshot-initial-*.json`](evidence/) |
+| Confirmed transaction hashes, including Account B's control | [Proof](#proof-on-atlantic); B control pending sponsorship activation |
+| Brief fee-attribution write-up | [Fee attribution](#fee-attribution) |
+
+---
+
+<div align="center">
+
+MIT licensed. Vendored contracts keep their own licences ([`contracts/src/vendor/README.md`](contracts/src/vendor/README.md)).
+
+</div>
