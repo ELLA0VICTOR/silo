@@ -8,8 +8,8 @@ import { isAllowlisted } from '../core/sponsors.ts'
 
 const client = createAtlanticClient()
 const targets: [string, Address][] = [
-  ['AuthCaptureEscrow (reclaim)', DEPLOYMENT.escrow],
-  ['ReputationRegistry (rate)', DEPLOYMENT.reputation],
+  ['AuthCaptureEscrow (reclaim)', DEPLOYMENT.authCaptureEscrow],
+  ['ReputationRegistry (rate)', DEPLOYMENT.reputationRegistry],
   ['TestUSD (mint)', DEPLOYMENT.testUsd],
   ['DemoSeller (demo jobs)', DEPLOYMENT.demoSeller],
 ]
