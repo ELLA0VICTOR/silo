@@ -1,0 +1,161 @@
+{
+  "startedAt": "2026-12-09T10:06:53.683Z",
+  "buyer": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "deployment": {
+    "authCaptureEscrow": "0x72decea30f89e6a694e7c2c8f05c5240bc4803fc",
+    "erc3009Collector": "0x493b027138525abcbbfe851ef7c92c59db66857c",
+    "testUsd": "0x69d25acc7cc5d5a0dfd06618d8a2aa86b85ede40",
+    "demoSeller": "0xa8e8f501ec08b28a65de1f3cd0b935399f0c395c",
+    "identityRegistry": "0xcc7ccf288ff3401dc569eca623315d3ed6e2e668",
+    "reputationRegistry": "0x85a144a485493f2850206e4f3cc1a5e63eeac53c",
+    "deployedAtBlock": "34244336"
+  },
+  "steps": [
+    {
+      "name": "mint 20 tUSD",
+      "sent": true,
+      "hash": "0xe837899c0c41c004cd0b132f182e0c72d6c2cc417ffbaeb0585f94368402e31d",
+      "status": "success",
+      "gasLimit": "128545",
+      "attribution": {
+        "hash": "0xe837899c0c41c004cd0b132f182e0c72d6c2cc417ffbaeb0585f94368402e31d",
+        "class": "SPONSORED_SUCCESS",
+        "paidBy": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "sender": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "namedPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "receiptPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "status": "0x1",
+        "block": "34244508",
+        "gasUsed": "88769",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "88769000000000",
+        "senderBalanceBefore": "18240693000000000",
+        "senderBalanceAfter": "18240693000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [],
+        "summary": "SPONSORED_SUCCESS: fee 0.000088769 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356"
+      },
+      "before": {
+        "label": "before",
+        "phrs": "18240693000000000",
+        "usd": "0",
+        "allowance": "10000000000000000"
+      },
+      "after": {
+        "label": "after",
+        "phrs": "18240693000000000",
+        "usd": "20000000",
+        "allowance": "9871455000000000"
+      }
+    },
+    {
+      "name": "openJob job A",
+      "fixture": true,
+      "selfPaid": true,
+      "hash": "0x4ff7592fd8e58e54087ef5e5bb9313f9440818dbf5ccca8d529b4124a6c57833",
+      "status": "success",
+      "gasUsed": "404016"
+    },
+    {
+      "name": "openJob job B",
+      "fixture": true,
+      "selfPaid": true,
+      "hash": "0x0b4b860236d9ca5c9596982a6023953b65a990f9247a1ab996946cf94526a5df",
+      "status": "success",
+      "gasUsed": "372628"
+    },
+    {
+      "name": "deliver job A",
+      "fixture": true,
+      "selfPaid": true,
+      "hash": "0x190f90f02a7a2fe28f31f3fc56d4933d91b5c5f3ab87ca41381b7e3ef7d310fe",
+      "status": "success",
+      "gasUsed": "185797"
+    },
+    {
+      "name": "seller goes offline",
+      "fixture": true,
+      "selfPaid": true,
+      "hash": "0x949ea5e29f51c826204e646c2b57b56c1f4a248b98309c76992456a0f1cfe6c2",
+      "status": "success",
+      "gasUsed": "27598"
+    },
+    {
+      "name": "reclaim expired hold (job B)",
+      "sent": true,
+      "hash": "0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f",
+      "status": "success",
+      "gasLimit": "116016",
+      "attribution": {
+        "hash": "0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f",
+        "class": "SPONSORED_SUCCESS",
+        "paidBy": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "sender": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "namedPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "receiptPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "status": "0x1",
+        "block": "34244596",
+        "gasUsed": "71534",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "71534000000000",
+        "senderBalanceBefore": "17250654000000000",
+        "senderBalanceAfter": "17250654000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [],
+        "summary": "SPONSORED_SUCCESS: fee 0.000071534 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356"
+      },
+      "before": {
+        "label": "before",
+        "phrs": "17250654000000000",
+        "usd": "12000000",
+        "allowance": "9871455000000000"
+      },
+      "after": {
+        "label": "after",
+        "phrs": "17250654000000000",
+        "usd": "17000000",
+        "allowance": "9755439000000000"
+      }
+    },
+    {
+      "name": "rate delivered job A on ERC-8004",
+      "sent": true,
+      "hash": "0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d",
+      "status": "success",
+      "gasLimit": "314984",
+      "attribution": {
+        "hash": "0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d",
+        "class": "SPONSORED_SUCCESS",
+        "paidBy": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "sender": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "namedPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "receiptPayer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "status": "0x1",
+        "block": "34244625",
+        "gasUsed": "232435",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "232435000000000",
+        "senderBalanceBefore": "17250654000000000",
+        "senderBalanceAfter": "17250654000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [],
+        "summary": "SPONSORED_SUCCESS: fee 0.000232435 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356"
+      },
+      "before": {
+        "label": "before",
+        "phrs": "17250654000000000",
+        "usd": "17000000",
+        "allowance": "9755439000000000"
+      },
+      "after": {
+        "label": "after",
+        "phrs": "17250654000000000",
+        "usd": "17000000",
+        "allowance": "9440455000000000"
+      }
+    }
+  ]
+}

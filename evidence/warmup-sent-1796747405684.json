@@ -1,0 +1,225 @@
+{
+  "network": "pharos-atlantic",
+  "chainId": 688689,
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+  "sender": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "startedAt": "2026-12-08T16:29:47.537Z",
+  "cases": [
+    {
+      "name": "valid",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "0",
+        "to": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+        "value": "0",
+        "data": "0x",
+        "accessList": [],
+        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "payerData": "0x",
+        "maxFeePerGas": "2000000000",
+        "maxPriorityFeePerGas": "0",
+        "gasLimit": "200000"
+      },
+      "effectiveGasPrice": "1000000000",
+      "prediction": {
+        "faithful": {
+          "block": "34198366",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "naive": {
+          "block": "34198367",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "before": {
+        "label": "valid: before",
+        "block": "34198366",
+        "baseFee": "1000000000",
+        "senderBalance": "30000000000000000",
+        "senderNonce": 0,
+        "allowance": "10000000000000000",
+        "sponsorLocked": "999997875190000000000",
+        "senderCode": "0x"
+      },
+      "raw": "0x53f880830a82318080847735940083030d40941b5c7b483471c687eda994730c2d352819e172008080c0940873e89858d3b08da1b7bd63a8846a12ffdb13568001a0ff5f29957f277fb4ed024dba92d922b077e871b73898c662b5c840ae03dff9bca00e63d158a9addfb8835d466060f4fa30847d843fefcd5e4fbf81f1008e4a7d7e",
+      "localHash": "0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608",
+      "sendResult": "0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608",
+      "receipt": {
+        "blockHash": "0x6c313a4f2498a8f87031e868114e7e71ce920ef16c74e9ef84c29217ad8f8735",
+        "blockNumber": "0x209d360",
+        "contractAddress": null,
+        "cumulativeGasUsed": "0xe56a",
+        "effectiveGasPrice": "0x3b9aca00",
+        "from": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "gasUsed": "0xe56a",
+        "logs": [
+          {
+            "address": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+            "blockHash": "0x6c313a4f2498a8f87031e868114e7e71ce920ef16c74e9ef84c29217ad8f8735",
+            "blockNumber": "0x209d360",
+            "blockTimestamp": "0x6b183063",
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b5e620f480000000000000000000000000000000000000000000000000000022d10c4ecc8000",
+            "logIndex": "0x0",
+            "removed": false,
+            "topics": [
+              "0x7aeb3a6fc5527c1e9210b99d13a68b8456610b8d2d24aa64cf8ae060a911f372",
+              "0x0000000000000000000000001b5c7b483471c687eda994730c2d352819e17200",
+              "0x000000000000000000000000000000000000000000000000000000000000513b"
+            ],
+            "transactionHash": "0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608",
+            "transactionIndex": "0x0"
+          }
+        ],
+        "logsBloom": "0x80200000000001000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000800110000001000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000020000000000000000000000000000000000000",
+        "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "status": "0x1",
+        "to": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "transactionHash": "0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608",
+        "transactionIndex": "0x0",
+        "type": "0x53"
+      },
+      "onChainTx": {
+        "accessList": [],
+        "blockHash": "0x6c313a4f2498a8f87031e868114e7e71ce920ef16c74e9ef84c29217ad8f8735",
+        "blockNumber": "0x209d360",
+        "blockTimestamp": "0x6b183063",
+        "chainId": "0xa8231",
+        "from": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "gas": "0x30d40",
+        "gasPrice": "0x3b9aca00",
+        "hash": "0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608",
+        "input": "0x",
+        "maxFeePerGas": "0x77359400",
+        "maxPriorityFeePerGas": "0x0",
+        "nonce": "0x0",
+        "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "payerData": "0x",
+        "r": "0xff5f29957f277fb4ed024dba92d922b077e871b73898c662b5c840ae03dff9bc",
+        "s": "0xe63d158a9addfb8835d466060f4fa30847d843fefcd5e4fbf81f1008e4a7d7e",
+        "to": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "transactionIndex": "0x0",
+        "type": "0x53",
+        "v": "0x1",
+        "value": "0x0"
+      },
+      "after": {
+        "label": "valid: after",
+        "block": "34198371",
+        "baseFee": "1000000000",
+        "senderBalance": "30000000000000000",
+        "senderNonce": 1,
+        "allowance": "9800000000000000",
+        "sponsorLocked": "999997816460000000000",
+        "senderCode": "0x"
+      },
+      "deltas": {
+        "senderBalance": "0",
+        "senderNonce": 1,
+        "allowance": "-200000000000000",
+        "sponsorLocked": "-58730000000000"
+      }
+    },
+    {
+      "name": "over-budget",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "1",
+        "to": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+        "value": "0",
+        "data": "0x",
+        "accessList": [],
+        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "payerData": "0x",
+        "maxFeePerGas": "2000000000",
+        "maxPriorityFeePerGas": "0",
+        "gasLimit": "9800001"
+      },
+      "effectiveGasPrice": "1000000000",
+      "prediction": {
+        "faithful": {
+          "block": "34198374",
+          "willPay": false,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "naive": {
+          "block": "34198377",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "before": {
+        "label": "over-budget: before",
+        "block": "34198374",
+        "baseFee": "1000000000",
+        "senderBalance": "30000000000000000",
+        "senderNonce": 1,
+        "allowance": "9800000000000000",
+        "sponsorLocked": "999997816460000000000",
+        "senderCode": "0x"
+      },
+      "raw": "0x53f880830a82310180847735940083958941941b5c7b483471c687eda994730c2d352819e172008080c0940873e89858d3b08da1b7bd63a8846a12ffdb13568080a070c0f331963e08fb6d532027dec0b86780e413c84bfebaaedd7a0bbcfb7f37bda01077caf9d92c83bb02620d659b05bccffafda703cfae321f1442b7fb25b14bb7",
+      "localHash": "0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e",
+      "sendResult": "0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e",
+      "receipt": {
+        "blockHash": "0x4b741b69c5754161e876b090e1359725d8510e69cd21b06ce664dc077db4c1cc",
+        "blockNumber": "0x209d36b",
+        "contractAddress": null,
+        "cumulativeGasUsed": "0x8838",
+        "effectiveGasPrice": "0x3b9aca00",
+        "from": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "gasUsed": "0x8838",
+        "logs": [],
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "status": "0x0",
+        "to": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "transactionHash": "0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e",
+        "transactionIndex": "0x0",
+        "type": "0x53"
+      },
+      "onChainTx": {
+        "accessList": [],
+        "blockHash": "0x4b741b69c5754161e876b090e1359725d8510e69cd21b06ce664dc077db4c1cc",
+        "blockNumber": "0x209d36b",
+        "blockTimestamp": "0x6b18306b",
+        "chainId": "0xa8231",
+        "from": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "gas": "0x958941",
+        "gasPrice": "0x3b9aca00",
+        "hash": "0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e",
+        "input": "0x",
+        "maxFeePerGas": "0x77359400",
+        "maxPriorityFeePerGas": "0x0",
+        "nonce": "0x1",
+        "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+        "payerData": "0x",
+        "r": "0x70c0f331963e08fb6d532027dec0b86780e413c84bfebaaedd7a0bbcfb7f37bd",
+        "s": "0x1077caf9d92c83bb02620d659b05bccffafda703cfae321f1442b7fb25b14bb7",
+        "to": "0x1b5c7b483471c687eda994730c2d352819e17200",
+        "transactionIndex": "0x0",
+        "type": "0x53",
+        "v": "0x0",
+        "value": "0x0"
+      },
+      "after": {
+        "label": "over-budget: after",
+        "block": "34198383",
+        "baseFee": "1000000000",
+        "senderBalance": "29965128000000000",
+        "senderNonce": 2,
+        "allowance": "9800000000000000",
+        "sponsorLocked": "999997816460000000000",
+        "senderCode": "0x"
+      },
+      "deltas": {
+        "senderBalance": "-34872000000000",
+        "senderNonce": 1,
+        "allowance": "0",
+        "sponsorLocked": "0"
+      }
+    }
+  ]
+}

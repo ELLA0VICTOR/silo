@@ -1,0 +1,88 @@
+{
+  "network": "pharos-atlantic",
+  "chainId": 688689,
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "sponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+  "sender": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "startedAt": "2026-12-08T16:29:33.058Z",
+  "cases": [
+    {
+      "name": "valid",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "0",
+        "to": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+        "value": "0",
+        "data": "0x",
+        "accessList": [],
+        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "payerData": "0x",
+        "maxFeePerGas": "2000000000",
+        "maxPriorityFeePerGas": "0",
+        "gasLimit": "200000"
+      },
+      "effectiveGasPrice": "1000000000",
+      "prediction": {
+        "faithful": {
+          "block": "34198363",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "naive": {
+          "block": "34198363",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "before": {
+        "label": "valid: before",
+        "block": "34198361",
+        "baseFee": "1000000000",
+        "senderBalance": "30000000000000000",
+        "senderNonce": 0,
+        "allowance": "10000000000000000",
+        "sponsorLocked": "999997875190000000000",
+        "senderCode": "0x"
+      }
+    },
+    {
+      "name": "over-budget",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "0",
+        "to": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+        "value": "0",
+        "data": "0x",
+        "accessList": [],
+        "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+        "payerData": "0x",
+        "maxFeePerGas": "2000000000",
+        "maxPriorityFeePerGas": "0",
+        "gasLimit": "10000001"
+      },
+      "effectiveGasPrice": "1000000000",
+      "prediction": {
+        "faithful": {
+          "block": "34198364",
+          "willPay": false,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "naive": {
+          "block": "34198364",
+          "willPay": true,
+          "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        }
+      },
+      "before": {
+        "label": "over-budget: before",
+        "block": "34198363",
+        "baseFee": "1000000000",
+        "senderBalance": "30000000000000000",
+        "senderNonce": 0,
+        "allowance": "10000000000000000",
+        "sponsorLocked": "999997875190000000000",
+        "senderCode": "0x"
+      }
+    }
+  ]
+}

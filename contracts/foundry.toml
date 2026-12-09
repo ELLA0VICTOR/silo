@@ -1,0 +1,22 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["../node_modules", "lib"]
+solc_version = "0.8.28"
+# Atlantic supports Cancun opcodes (PUSH0, TSTORE/TLOAD, MCOPY): verified with state-override eth_calls on 2026-12-10.
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+# Upstream ERC-8004 (hardhat viaIR) and commerce-payments (deploy profile) both compile with the IR pipeline.
+via_ir = true
+remappings = [
+  "@openzeppelin/contracts/=../node_modules/@openzeppelin/contracts/",
+  "@openzeppelin/contracts-upgradeable/=../node_modules/@openzeppelin/contracts-upgradeable/",
+  "solady/=../node_modules/solady/src/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[rpc_endpoints]
+atlantic = "https://atlantic.dplabs-internal.com"

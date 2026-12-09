@@ -1,0 +1,70 @@
+{
+  "chainId": 688689,
+  "deployer": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "steps": {
+    "AuthCaptureEscrow": {
+      "hash": "0xe735d7a3495a0beeafcc91136cfb65c3f89e19ddff497438d229daef5f5cbf36",
+      "gasUsed": "1889902",
+      "block": "34244336",
+      "address": "0x72decea30f89e6a694e7c2c8f05c5240bc4803fc"
+    },
+    "ERC3009PaymentCollector": {
+      "hash": "0x52c61fe22f1503cb08027d2392dc9dacbfe3267e55e631cf0309a332ef2f40a8",
+      "gasUsed": "719583",
+      "block": "34244344",
+      "address": "0x493b027138525abcbbfe851ef7c92c59db66857c"
+    },
+    "TestUSD": {
+      "hash": "0xc1eccc9fb696e74dfd11ce589992bff4c673819cb469c24d3116133fc860a714",
+      "gasUsed": "1093146",
+      "block": "34244350",
+      "address": "0x69d25acc7cc5d5a0dfd06618d8a2aa86b85ede40"
+    },
+    "Erc8004Bootstrap": {
+      "hash": "0x72aa473f3eb7e776b102b8538ef2a5c3482bffb00599d9043bdcf02551889288",
+      "gasUsed": "511620",
+      "block": "34244355",
+      "address": "0x87120825144b70ca5e06e6177bae42c9e210963e"
+    },
+    "IdentityRegistryImpl": {
+      "hash": "0x67bf15658c5ba8f787775ab430305361c6f62684c4f5790e16b57dc9f8528318",
+      "gasUsed": "3224232",
+      "block": "34244361",
+      "address": "0x2e7d40f2e90d2e035b932e0a8615ae40148faec1"
+    },
+    "ReputationRegistryImpl": {
+      "hash": "0xaeca0daae30dca7e199986a7e267261f7fbafc7ab731079b49acb84dc637f494",
+      "gasUsed": "2395468",
+      "block": "34244366",
+      "address": "0x48ade3d5e6a241356df9b176a11743e3e95e4515"
+    },
+    "IdentityRegistry": {
+      "hash": "0x57c043aa5dd8e5b51aed70d7dda9ee202e114b9e574c4701efd0f44dc2694121",
+      "gasUsed": "168617",
+      "block": "34244372",
+      "address": "0xcc7ccf288ff3401dc569eca623315d3ed6e2e668"
+    },
+    "IdentityRegistry.upgrade": {
+      "hash": "0xa7f69eb9cd44af14eca45faf8e4b5f827d920abe7aef99bfc56759696f94f2ee",
+      "gasUsed": "140993",
+      "block": "34244379"
+    },
+    "ReputationRegistry": {
+      "hash": "0x47ccd2c1e4b56e687062143c17c64583be6410c48b5c840bc373a18d2d5041a8",
+      "gasUsed": "188757",
+      "block": "34244384",
+      "address": "0x85a144a485493f2850206e4f3cc1a5e63eeac53c"
+    },
+    "ReputationRegistry.upgrade": {
+      "hash": "0xf5919e0a426c26244b0efb803ee3e0e0b55a421824d561f83b99554990df0814",
+      "gasUsed": "47431",
+      "block": "34244389"
+    },
+    "DemoSeller": {
+      "hash": "0x9da84b6a059710cdc43a2347c906032fd9943fc5f5e105a1ee6839454214f843",
+      "gasUsed": "1344686",
+      "block": "34244394",
+      "address": "0xa8e8f501ec08b28a65de1f3cd0b935399f0c395c"
+    }
+  }
+}
