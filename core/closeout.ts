@@ -4,7 +4,7 @@
 import { encodeFunctionData, keccak256, toHex, type Address, type Hex, type PublicClient } from 'viem'
 import { CONTRACTS, rpc } from './chain.ts'
 import { DEPLOYMENT, authCaptureEscrowAbi, demoSellerAbi, reputationRegistryAbi, testUsdAbi } from './generated.ts'
-import { jobsOf, type JobView, type PaymentInfo } from './jobs.ts'
+import { paymentHashLocal, type JobView, type PaymentInfo } from './jobs.ts'
 import { sponsorAbi } from './sponsored.ts'
 import type { SponsoredCall } from './send.ts'
 
@@ -29,18 +29,30 @@ export function classify(job: JobView & { rated: boolean }, now: number): Omit<C
   return { state: 'reclaimed', secondsLeft }
 }
 
+/**
+ * A payer's jobs in three batched rounds: (job ids, seller identity, clock) -> (job records, rating checks) ->
+ * (escrow state). Payment IDs are computed locally, identical to AuthCaptureEscrow.getHash.
+ */
 export async function loadCloseout(client: PublicClient, payer: Address): Promise<{ jobs: CloseoutJob[]; agentId: bigint; now: number }> {
-  const [views, agentId, block] = await Promise.all([
-    jobsOf(client, payer),
+  const [ids, agentId, block] = await Promise.all([
+    client.readContract({ address: DEPLOYMENT.demoSeller, abi: demoSellerAbi, functionName: 'jobsOf', args: [payer] }),
     client.readContract({ address: DEPLOYMENT.demoSeller, abi: demoSellerAbi, functionName: 'agentId' }),
     client.getBlock(),
   ])
+  const [records, summaries] = await Promise.all([
+    Promise.all(ids.map((id) => client.readContract({ address: DEPLOYMENT.demoSeller, abi: demoSellerAbi, functionName: 'getJob', args: [id] }))),
+    Promise.all(ids.map((id) => client.readContract({ address: DEPLOYMENT.reputationRegistry, abi: reputationRegistryAbi, functionName: 'getSummary', args: [agentId, [payer], 'x402', ratingTag(id)] }))),
+  ])
+  const infos = records.map((job) => job.info as unknown as PaymentInfo)
+  const hashes = infos.map((info) => paymentHashLocal(info))
+  const states = await Promise.all(hashes.map((hash) => client.readContract({ address: DEPLOYMENT.authCaptureEscrow, abi: authCaptureEscrowAbi, functionName: 'paymentState', args: [hash] })))
   const now = Number(block.timestamp)
-  const rated = await Promise.all(views.map((job) => job.delivered
-    ? client.readContract({ address: DEPLOYMENT.reputationRegistry, abi: reputationRegistryAbi, functionName: 'getSummary', args: [agentId, [payer], 'x402', ratingTag(job.id)] })
-      .then(([count]) => count > 0n)
-    : Promise.resolve(false)))
-  const jobs = views.map((job, i) => ({ ...job, rated: rated[i], ...classify({ ...job, rated: rated[i] }, now) }))
+  const jobs = records.map((job, i): CloseoutJob => {
+    const [, capturable, refundable] = states[i]
+    const view: JobView = { id: ids[i], info: infos[i], amount: job.amount, description: job.description, delivered: job.delivered, resultHash: job.resultHash, paymentHash: hashes[i], capturable, refundable }
+    const rated = job.delivered && summaries[i][0] > 0n
+    return { ...view, rated, ...classify({ ...view, rated }, now) }
+  })
   return { jobs: jobs.reverse(), agentId, now }
 }
 
