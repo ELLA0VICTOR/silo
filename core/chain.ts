@@ -9,6 +9,9 @@ export const EXPLORER = 'https://atlantic.pharosscan.xyz'
 export const CONTRACTS = {
   faucetSponsor: '0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356',
   targetedSponsor: '0x78e4F60a08118F57b63f063bAC296cC38a4adA66',
+  // Step 2: the A/B/C quota exercises run against ChallengeSponsor -> ReferenceApp.run(uint256).
+  challengeSponsor: '0xfa219F1493D5ee63cEbC266327E40F0A299D431B',
+  referenceApp: '0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983',
   sponsorRegistry: '0x6971878D08a820dCd2ac83a879752788aDE4F6C5',
 } as const satisfies Record<string, Address>
 

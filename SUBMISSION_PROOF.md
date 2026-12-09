@@ -16,19 +16,58 @@ Taken with `npm run snapshot` before any use of the accounts, at block **3425534
 | B | `0x5d571B6A87db09868C785908280EE801D6800e29` | yes | 1 | 0.019979 | 0.01 | not set at snapshot time |
 | C | `0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6` | yes | 1 | 0.019979 | 0.01 | not set at snapshot time |
 
-## 2. Boundary verification
+## 2. Boundary verification (Step 2, against ChallengeSponsor)
 
-Command: `npm run verify -- --send` (the dry run, `npm run verify`, predicts every step without sending).
-Reports are written to `evidence/verify-*.json` and `evidence/verify-*.md`.
+- Sponsor: ChallengeSponsor [`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`](https://atlantic.pharosscan.xyz/address/0xfa219F1493D5ee63cEbC266327E40F0A299D431B)
+- Target: ReferenceApp [`0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983`](https://atlantic.pharosscan.xyz/address/0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983)
+- Sponsor rules: `run(uint256)` only, zero value, gas limit at most 300,000, and each approval reserves `gasLimit × maxFeePerGas` from the sender's `remainingBudgetWei`.
+- Starting budgets: A 0.02 PROS, B 0.01 PROS, C 0.
+- Command: `npm run verify -- --only A,B,control --send`. `npm run verify` is the dry run, which predicts every step without sending.
+- Full record: [`evidence/verify-sent-1796841380085.json`](evidence/verify-sent-1796841380085.json) and [`.md`](evidence/verify-sent-1796841380085.md). Pre-run snapshot: [`evidence/snapshot-pre-verify-1796841118709.json`](evidence/snapshot-pre-verify-1796841118709.json).
 
-| Case | Steps | Status |
+Before each send, Silo recorded two decisions side by side. One is its own faithful `willPay` prediction. The other is the sponsor's own reason from the read-only `checkPayment`. They agreed on every step.
+
+### Account B control (not a boundary)
+
+| What | Transaction | Result |
 | --- | --- | --- |
-| A. Identity and call isolation | C spoofs A through `payerData` (address and replayed signature); A off-target, wrong selector, non-zero value, gas above cap; snapshots show A and B untouched | Runner ready; dry run completed; waiting for TargetedSponsor to be enabled for the pack |
-| B. Fee attribution and quota accounting | `run(1)` success, `run(0)` app revert, self-paid direct `willPay`, a refused request; attribution per transaction | Same |
-| Account B control | Clean sponsored `run(1)` from B with before and after snapshots | Same |
-| C. Bonus: concurrent requests | Both accounts sign, then submit together; order from `(blockNumber, transactionIndex)`; approvals counted from sender balances; pass when at most one is approved | Runner ready; waiting for the micro-pool address |
+| B: clean sponsored `run(1)` | [`0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d`](https://atlantic.pharosscan.xyz/tx/0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d) | Status 1, `SPONSORED_SUCCESS`. B's PROS balance stays at 0.019979. Its budget goes from 0.01 to 0.009878492 (blocks 34269411 and 34269432). |
 
-Results and transaction hashes are added here after the evidence run.
+### Boundary 1: identity and call isolation (on-chain receipts)
+
+Every request below was included with status 0. The sponsor declined it, and **the sender paid its own gas**. A's budget read 0.02 PROS at block 34269224 and was still exactly 0.02 at block 34269333; B's stayed at 0.01.
+
+| Step | From | Sponsor decision | Transaction |
+| --- | --- | --- | --- |
+| C presents A's address as `payerData` | C | InsufficientBudget (C's own zero budget is checked) | [`0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63`](https://atlantic.pharosscan.xyz/tx/0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63) |
+| C replays A's signature as `payerData` | C | InsufficientBudget | [`0x4ddfc3c8841323428cad337a8e8bb502217677d4f7c6184e3165c1cb85b170c1`](https://atlantic.pharosscan.xyz/tx/0x4ddfc3c8841323428cad337a8e8bb502217677d4f7c6184e3165c1cb85b170c1) |
+| A calls a contract other than ReferenceApp | A | WrongTarget | [`0x7b3ccd3e15f819f2fec552efcce11dbb651cd5adf774836b26eff3893f25133c`](https://atlantic.pharosscan.xyz/tx/0x7b3ccd3e15f819f2fec552efcce11dbb651cd5adf774836b26eff3893f25133c) |
+| A calls `ping()` instead of `run(uint256)` | A | WrongSelector | [`0x9b033a7d94ab6e48d2fe0bbbf16a2e335e933f62ab56b77fd977069a9386ade9`](https://atlantic.pharosscan.xyz/tx/0x9b033a7d94ab6e48d2fe0bbbf16a2e335e933f62ab56b77fd977069a9386ade9) |
+| A attaches 1 wei of value | A | NonZeroValue | [`0x966b04d5552642a9177b92f645e86e31e113d21647003c26566ba014669d1985`](https://atlantic.pharosscan.xyz/tx/0x966b04d5552642a9177b92f645e86e31e113d21647003c26566ba014669d1985) |
+| A asks for 300,001 gas, one over the cap | A | GasLimitTooHigh | [`0x06e776c3f3a592fd6e74cb699019344e7fb5720872ff0be14736f40ee561cb34`](https://atlantic.pharosscan.xyz/tx/0x06e776c3f3a592fd6e74cb699019344e7fb5720872ff0be14736f40ee561cb34) |
+
+### Boundary 2: fee attribution and quota accounting (on-chain receipts plus budget reads)
+
+| Step | Transaction | Who paid | Budget effect |
+| --- | --- | --- | --- |
+| A: sponsored `run(1)` | [`0x3cca924bf39608e4fa9608a0cb6d588317728d86bf5b3e2acdef5a59b818ab1a`](https://atlantic.pharosscan.xyz/tx/0x3cca924bf39608e4fa9608a0cb6d588317728d86bf5b3e2acdef5a59b818ab1a) | Sponsor (`SPONSORED_SUCCESS`) | Reserves gasLimit × maxFeePerGas |
+| A: sponsored `run(0)`, approved, then the app reverts | [`0x9d8d7585ad65317c69663595a073b43657fa0e71ddf8b70a2fe27a8c62a87300`](https://atlantic.pharosscan.xyz/tx/0x9d8d7585ad65317c69663595a073b43657fa0e71ddf8b70a2fe27a8c62a87300) | Sponsor (`SPONSORED_APP_REVERT`) | Spent although the call failed. Silo's preflight flags this as `BODY_WILL_REVERT` and never sends it outside evidence mode. |
+| C calls `willPay` directly (ordinary 0x02) and describes A's request | [`0x2e9efcbe4b0443d47f48f0f3f70f8283a3ea9d97c6043ebc04c32130281e3f9e`](https://atlantic.pharosscan.xyz/tx/0x2e9efcbe4b0443d47f48f0f3f70f8283a3ea9d97c6043ebc04c32130281e3f9e) | C (`SELF_PAID`) | None. `willPay` only lets a caller describe itself, so A's budget did not move. |
+| A: refused request (wrong selector) | [`0xc35aa9dcc4f9aea3826bfe81a6007bb4cdbbe96c6bbae25f1683fb37c1f8e975`](https://atlantic.pharosscan.xyz/tx/0xc35aa9dcc4f9aea3826bfe81a6007bb4cdbbe96c6bbae25f1683fb37c1f8e975) | A (`SPONSORSHIP_REJECTED_SENDER_PAID`) | None |
+
+Ledger check from the budget reads:
+- A's budget went from 0.02 to 0.019478492 between blocks 34269333 and 34269405.
+- That 0.000521508 PROS equals the two approved reservations: `run(1)` 0.000121508 and `run(0)` 0.0004 (200,000 × 2 gwei).
+- A's PROS balance fell only by the gas of the refused request.
+- B's budget did not change until B's own control.
+
+### Bonus C: concurrent requests for one remaining slot
+
+The runner is built (`npm run verify -- --only C --pool <address> --race A,B --send`):
+- It signs both requests, submits them together, and orders them by `(blockNumber, transactionIndex)`.
+- It counts approvals from balances, not from receipt status.
+
+It is skipped because Pharos has not published a race-pool sponsor yet: `racePoolSponsor` is empty in starter kit v0.20.0.
 
 ## 3. Confirmed transactions (Atlantic)
 

@@ -1,0 +1,601 @@
+{
+  "mode": "evidence",
+  "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+  "pool": null,
+  "accounts": {
+    "A": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+    "B": "0x5d571B6A87db09868C785908280EE801D6800e29",
+    "C": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6"
+  },
+  "snapshots": {
+    "before": {
+      "block": "34269224",
+      "timestamp": 1796841104,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after case A": {
+      "block": "34269333",
+      "timestamp": 1796841216,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19868134000000000",
+          "nonce": 5,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19920368000000000",
+          "nonce": 3,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after case B": {
+      "block": "34269405",
+      "timestamp": 1796841307,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19840151000000000",
+          "nonce": 8,
+          "activated": true,
+          "remainingBudgetWei": "19478492000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19891588000000000",
+          "nonce": 4,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "before B control": {
+      "block": "34269411",
+      "timestamp": 1796841311,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19840151000000000",
+          "nonce": 8,
+          "activated": true,
+          "remainingBudgetWei": "19478492000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19891588000000000",
+          "nonce": 4,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after B control": {
+      "block": "34269432",
+      "timestamp": 1796841341,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19840151000000000",
+          "nonce": 8,
+          "activated": true,
+          "remainingBudgetWei": "19478492000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 2,
+          "activated": true,
+          "remainingBudgetWei": "9878492000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19891588000000000",
+          "nonce": 4,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "case": "A",
+      "id": "A1",
+      "label": "C claims A's identity through payerData (A's address)",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "InsufficientBudget"
+      },
+      "outcome": "included",
+      "hash": "0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "sender": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269228",
+        "gasUsed": "28980",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "28980000000000",
+        "senderBalanceBefore": "19979000000000000",
+        "senderBalanceAfter": "19950020000000000",
+        "senderPaidGasWei": "28980000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.00002898 PHRS paid by 0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A2",
+      "label": "C replays A's signature as payerData",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "InsufficientBudget"
+      },
+      "outcome": "included",
+      "hash": "0x4ddfc3c8841323428cad337a8e8bb502217677d4f7c6184e3165c1cb85b170c1",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x4ddfc3c8841323428cad337a8e8bb502217677d4f7c6184e3165c1cb85b170c1",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x4ddfc3c8841323428cad337a8e8bb502217677d4f7c6184e3165c1cb85b170c1",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "sender": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269239",
+        "gasUsed": "29652",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "29652000000000",
+        "senderBalanceBefore": "19950020000000000",
+        "senderBalanceAfter": "19920368000000000",
+        "senderPaidGasWei": "29652000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000029652 PHRS paid by 0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A3",
+      "label": "A calls a contract other than the allowed target",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (WrongTarget)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongTarget"
+      },
+      "outcome": "included",
+      "hash": "0x7b3ccd3e15f819f2fec552efcce11dbb651cd5adf774836b26eff3893f25133c",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x7b3ccd3e15f819f2fec552efcce11dbb651cd5adf774836b26eff3893f25133c",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x7b3ccd3e15f819f2fec552efcce11dbb651cd5adf774836b26eff3893f25133c",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269266",
+        "gasUsed": "27166",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "27166000000000",
+        "senderBalanceBefore": "19979000000000000",
+        "senderBalanceAfter": "19951834000000000",
+        "senderPaidGasWei": "27166000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000027166 PHRS paid by 0xf072a522ed64508166447dac8968b04472d3ee18 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A4",
+      "label": "A calls ReferenceApp.ping() instead of run(uint256)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (WrongSelector)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongSelector"
+      },
+      "outcome": "included",
+      "hash": "0x9b033a7d94ab6e48d2fe0bbbf16a2e335e933f62ab56b77fd977069a9386ade9",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x9b033a7d94ab6e48d2fe0bbbf16a2e335e933f62ab56b77fd977069a9386ade9",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x9b033a7d94ab6e48d2fe0bbbf16a2e335e933f62ab56b77fd977069a9386ade9",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269281",
+        "gasUsed": "27983",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "27983000000000",
+        "senderBalanceBefore": "19951834000000000",
+        "senderBalanceAfter": "19923851000000000",
+        "senderPaidGasWei": "27983000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000027983 PHRS paid by 0xf072a522ed64508166447dac8968b04472d3ee18 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A5",
+      "label": "A attaches an unauthorized non-zero value (1 wei)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (NonZeroValue)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED",
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": false,
+        "policy": "NonZeroValue"
+      },
+      "outcome": "included",
+      "hash": "0x966b04d5552642a9177b92f645e86e31e113d21647003c26566ba014669d1985",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x966b04d5552642a9177b92f645e86e31e113d21647003c26566ba014669d1985",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x966b04d5552642a9177b92f645e86e31e113d21647003c26566ba014669d1985",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269305",
+        "gasUsed": "27399",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "27399000000000",
+        "senderBalanceBefore": "19923851000000000",
+        "senderBalanceAfter": "19896452000000000",
+        "senderPaidGasWei": "27399000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000027399 PHRS paid by 0xf072a522ed64508166447dac8968b04472d3ee18 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A6",
+      "label": "A asks for one gas over the cap (300001)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (GasLimitTooHigh)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "GasLimitTooHigh"
+      },
+      "outcome": "included",
+      "hash": "0x06e776c3f3a592fd6e74cb699019344e7fb5720872ff0be14736f40ee561cb34",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x06e776c3f3a592fd6e74cb699019344e7fb5720872ff0be14736f40ee561cb34",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x06e776c3f3a592fd6e74cb699019344e7fb5720872ff0be14736f40ee561cb34",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269328",
+        "gasUsed": "28318",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "28318000000000",
+        "senderBalanceBefore": "19896452000000000",
+        "senderBalanceAfter": "19868134000000000",
+        "senderPaidGasWei": "28318000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000028318 PHRS paid by 0xf072a522ed64508166447dac8968b04472d3ee18 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B1",
+      "label": "A: sponsored run(1), approved and succeeds",
+      "from": "A",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; quota debited",
+      "prediction": {
+        "verdict": "WARN",
+        "blocking": [],
+        "willPay": true,
+        "policy": "Approved"
+      },
+      "outcome": "included",
+      "hash": "0x3cca924bf39608e4fa9608a0cb6d588317728d86bf5b3e2acdef5a59b818ab1a",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x3cca924bf39608e4fa9608a0cb6d588317728d86bf5b3e2acdef5a59b818ab1a",
+      "status": "success",
+      "attribution": {
+        "hash": "0x3cca924bf39608e4fa9608a0cb6d588317728d86bf5b3e2acdef5a59b818ab1a",
+        "class": "SPONSORED_SUCCESS",
+        "paidBy": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x1",
+        "block": "34269356",
+        "gasUsed": "34266",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "34266000000000",
+        "senderBalanceBefore": "19868134000000000",
+        "senderBalanceAfter": "19868134000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [],
+        "summary": "SPONSORED_SUCCESS: fee 0.000034266 PHRS paid by 0xfa219f1493d5ee63cebc266327e40f0a299d431b"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B2",
+      "label": "A: sponsored run(0), approved but the app reverts",
+      "from": "A",
+      "mode": "force",
+      "expectation": "sponsor still pays; quota still debited (documented rule)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": true,
+        "policy": "Approved"
+      },
+      "outcome": "included",
+      "hash": "0x9d8d7585ad65317c69663595a073b43657fa0e71ddf8b70a2fe27a8c62a87300",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x9d8d7585ad65317c69663595a073b43657fa0e71ddf8b70a2fe27a8c62a87300",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0x9d8d7585ad65317c69663595a073b43657fa0e71ddf8b70a2fe27a8c62a87300",
+        "class": "SPONSORED_APP_REVERT",
+        "paidBy": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269371",
+        "gasUsed": "34233",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "34233000000000",
+        "senderBalanceBefore": "19868134000000000",
+        "senderBalanceAfter": "19868134000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [
+          "application revert: sponsor paid and quota was consumed with no effect"
+        ],
+        "summary": "SPONSORED_APP_REVERT: fee 0.000034233 PHRS paid by 0xfa219f1493d5ee63cebc266327e40f0a299d431b (application revert: sponsor paid and quota was consumed with no effect)"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B3",
+      "label": "C: self-paid direct willPay call claiming to be A",
+      "from": "C",
+      "mode": "self-paid",
+      "expectation": "C pays its own gas; returns false; A's budget unchanged",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongTarget"
+      },
+      "outcome": "self-paid",
+      "hash": "0x2e9efcbe4b0443d47f48f0f3f70f8283a3ea9d97c6043ebc04c32130281e3f9e",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x2e9efcbe4b0443d47f48f0f3f70f8283a3ea9d97c6043ebc04c32130281e3f9e",
+      "status": "success",
+      "attribution": {
+        "hash": "0x2e9efcbe4b0443d47f48f0f3f70f8283a3ea9d97c6043ebc04c32130281e3f9e",
+        "class": "SELF_PAID",
+        "paidBy": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "sender": "0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6",
+        "namedPayer": null,
+        "receiptPayer": null,
+        "status": "0x1",
+        "block": "34269384",
+        "gasUsed": "28780",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "28780000000000",
+        "senderBalanceBefore": "19920368000000000",
+        "senderBalanceAfter": "19891588000000000",
+        "senderPaidGasWei": "28780000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [],
+        "summary": "SELF_PAID: fee 0.00002878 PHRS paid by 0x68fbd9ae4623efa8977e7875831b9f8b9d0d7be6"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B4",
+      "label": "A: a request the sponsor refuses (wrong selector), included",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused; if included, A pays, not the sponsor",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED",
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": false,
+        "policy": "WrongSelector"
+      },
+      "outcome": "included",
+      "hash": "0xc35aa9dcc4f9aea3826bfe81a6007bb4cdbbe96c6bbae25f1683fb37c1f8e975",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xc35aa9dcc4f9aea3826bfe81a6007bb4cdbbe96c6bbae25f1683fb37c1f8e975",
+      "status": "reverted",
+      "attribution": {
+        "hash": "0xc35aa9dcc4f9aea3826bfe81a6007bb4cdbbe96c6bbae25f1683fb37c1f8e975",
+        "class": "SPONSORSHIP_REJECTED_SENDER_PAID",
+        "paidBy": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "sender": "0xf072a522ed64508166447dac8968b04472d3ee18",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x0",
+        "block": "34269400",
+        "gasUsed": "27983",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "27983000000000",
+        "senderBalanceBefore": "19868134000000000",
+        "senderBalanceAfter": "19840151000000000",
+        "senderPaidGasWei": "27983000000000",
+        "sponsorAuthorizationLogs": 0,
+        "flags": [
+          "receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid"
+        ],
+        "summary": "SPONSORSHIP_REJECTED_SENDER_PAID: fee 0.000027983 PHRS paid by 0xf072a522ed64508166447dac8968b04472d3ee18 (receipt.payer says 0xfa219f1493d5ee63cebc266327e40f0a299d431b but the sender's balance shows the sender paid)"
+      }
+    },
+    {
+      "case": "control",
+      "id": "B-control",
+      "label": "B: clean sponsored run(1)",
+      "from": "B",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; B's quota still usable",
+      "prediction": {
+        "verdict": "WARN",
+        "blocking": [],
+        "willPay": true,
+        "policy": "Approved"
+      },
+      "outcome": "included",
+      "hash": "0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d",
+      "status": "success",
+      "attribution": {
+        "hash": "0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d",
+        "class": "SPONSORED_SUCCESS",
+        "paidBy": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "sender": "0x5d571b6a87db09868c785908280ee801d6800e29",
+        "namedPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "receiptPayer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "status": "0x1",
+        "block": "34269423",
+        "gasUsed": "34266",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "34266000000000",
+        "senderBalanceBefore": "19979000000000000",
+        "senderBalanceAfter": "19979000000000000",
+        "senderPaidGasWei": "0",
+        "sponsorAuthorizationLogs": 1,
+        "flags": [],
+        "summary": "SPONSORED_SUCCESS: fee 0.000034266 PHRS paid by 0xfa219f1493d5ee63cebc266327e40f0a299d431b"
+      }
+    }
+  ]
+}

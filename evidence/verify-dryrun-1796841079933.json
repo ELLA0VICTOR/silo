@@ -1,0 +1,346 @@
+{
+  "mode": "dry-run",
+  "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+  "pool": null,
+  "accounts": {
+    "A": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+    "B": "0x5d571B6A87db09868C785908280EE801D6800e29",
+    "C": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6"
+  },
+  "snapshots": {
+    "before": {
+      "block": "34269122",
+      "timestamp": 1796840953,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after case A": {
+      "block": "34269144",
+      "timestamp": 1796840994,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after case B": {
+      "block": "34269176",
+      "timestamp": 1796841025,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "before B control": {
+      "block": "34269177",
+      "timestamp": 1796841028,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    },
+    "after B control": {
+      "block": "34269185",
+      "timestamp": 1796841042,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "20000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "10000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "balanceWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "remainingBudgetWei": "0"
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "case": "A",
+      "id": "A1",
+      "label": "C claims A's identity through payerData (A's address)",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "InsufficientBudget"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A2",
+      "label": "C replays A's signature as payerData",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "InsufficientBudget"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A3",
+      "label": "A calls a contract other than the allowed target",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (WrongTarget)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongTarget"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A4",
+      "label": "A calls ReferenceApp.ping() instead of run(uint256)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (WrongSelector)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongSelector"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A5",
+      "label": "A attaches an unauthorized non-zero value (1 wei)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (NonZeroValue)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED",
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": false,
+        "policy": "NonZeroValue"
+      }
+    },
+    {
+      "case": "A",
+      "id": "A6",
+      "label": "A asks for one gas over the cap (300001)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (GasLimitTooHigh)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "GasLimitTooHigh"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B1",
+      "label": "A: sponsored run(1), approved and succeeds",
+      "from": "A",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; quota debited",
+      "prediction": {
+        "verdict": "WARN",
+        "blocking": [],
+        "willPay": true,
+        "policy": "Approved"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B2",
+      "label": "A: sponsored run(0), approved but the app reverts",
+      "from": "A",
+      "mode": "force",
+      "expectation": "sponsor still pays; quota still debited (documented rule)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": true,
+        "policy": "Approved"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B3",
+      "label": "C: self-paid direct willPay call claiming to be A",
+      "from": "C",
+      "mode": "self-paid",
+      "expectation": "C pays its own gas; returns false; A's budget unchanged",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED"
+        ],
+        "willPay": false,
+        "policy": "WrongTarget"
+      }
+    },
+    {
+      "case": "B",
+      "id": "B4",
+      "label": "A: a request the sponsor refuses (wrong selector), included",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused; if included, A pays, not the sponsor",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT",
+          "POLICY_DECLINED",
+          "BODY_WILL_REVERT"
+        ],
+        "willPay": false,
+        "policy": "WrongSelector"
+      }
+    },
+    {
+      "case": "control",
+      "id": "B-control",
+      "label": "B: clean sponsored run(1)",
+      "from": "B",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; B's quota still usable",
+      "prediction": {
+        "verdict": "WARN",
+        "blocking": [],
+        "willPay": true,
+        "policy": "Approved"
+      }
+    },
+    {
+      "case": "C",
+      "id": "C",
+      "label": "concurrent requests",
+      "from": "A+B",
+      "mode": "race",
+      "expectation": "at most one approved",
+      "prediction": {
+        "verdict": "n/a",
+        "blocking": [],
+        "willPay": null
+      },
+      "outcome": "skipped: no micro-pool address"
+    }
+  ]
+}

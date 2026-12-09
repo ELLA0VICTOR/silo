@@ -21,6 +21,8 @@ export const PROOF: { label: string; hash: string; outcome: ProofOutcome; paidBy
   { label: 'Rate delivered job (ERC-8004)', hash: '0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: 'author = buyer · buyer PHRS Δ 0' },
   { label: 'Mint test dollars', hash: '0xe837899c0c41c004cd0b132f182e0c72d6c2cc417ffbaeb0585f94368402e31d', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: '+20 tUSD · buyer PHRS Δ 0' },
   { label: 'First sponsored tx at nonce 0', hash: '0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: 'fresh funded address · sender paid 0' },
+  { label: 'Account B control (ChallengeSponsor)', hash: '0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d', outcome: 'sponsored', paidBy: 'ChallengeSponsor', detail: 'clean run(1) · B paid 0 PROS · budget −0.000121508' },
+  { label: 'C spoofs A via payerData', hash: '0xaa1145872a6041a35b03a2b6ca4560347f7bc686d24f45d4345413b900bfce63', outcome: 'sender-paid', paidBy: 'Sender', detail: "declined (InsufficientBudget) · C paid · A's budget untouched" },
   { label: 'Over-budget request, included', hash: '0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e', outcome: 'sender-paid', paidBy: 'Sender', detail: 'status 0 · sender paid 34,872 gas · receipt.payer still names sponsor' },
   { label: 'Seller escrows job (fixture)', hash: '0x0b4b860236d9ca5c9596982a6023953b65a990f9247a1ab996946cf94526a5df', outcome: 'fixture', paidBy: 'Fixture', detail: 'canonical AuthCaptureEscrow.authorize via EIP-3009' },
 ]

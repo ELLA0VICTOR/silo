@@ -17,7 +17,17 @@ export const sponsorAbi = parseAbi([
   'function allowanceOf(address account) view returns (uint256)',
   'function lockedBalance() view returns (uint256)',
   'function sponsoredTarget(address account) view returns (address)',
+  // ChallengeSponsor (Step 2): per-sender budget, a fixed per-tx gas cap, and a read-only decision preview.
+  'function remainingBudgetWei(address account) view returns (uint256)',
+  'function maxGasLimitPerTx() view returns (uint64)',
+  'function checkPayment(PaymentContext ctx) view returns (uint8 decision, uint256 reserveWei, uint256 remainingWei)',
 ])
+
+/** ChallengeSponsor.Decision, in enum order. Index 0 is the only approval. */
+export const CHALLENGE_DECISIONS = [
+  'Approved', 'Paused', 'WrongChain', 'SenderMismatch', 'NotSingleCall', 'WrongTarget',
+  'NonZeroValue', 'WrongSelector', 'GasLimitTooHigh', 'InsufficientBudget',
+] as const
 
 export interface SponsoredTx {
   chainId: bigint

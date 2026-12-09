@@ -28,13 +28,13 @@ const block = await client.getBlock()
 const snapshot = {
   label, takenAt: new Date().toISOString(), chainId: 688689,
   block: { number: block.number, timestamp: Number(block.timestamp), baseFeePerGas: block.baseFeePerGas },
-  sponsors: { faucet: CONTRACTS.faucetSponsor, targeted: CONTRACTS.targetedSponsor },
+  sponsors: { faucet: CONTRACTS.faucetSponsor, targeted: CONTRACTS.targetedSponsor, challenge: CONTRACTS.challengeSponsor },
   accounts: [] as unknown[],
 }
 
 for (const { name, address } of accounts) {
   const at = numberToHex(block.number)
-  const [proof, code, faucetAllowance, sponsoredTarget, usd, probes] = await Promise.all([
+  const [proof, code, faucetAllowance, sponsoredTarget, usd, probes, challengeBudget] = await Promise.all([
     rpc<{ isExist?: boolean; balance: Hex; nonce: Hex }>(client, 'eth_getProof', [address, [], at]),
     client.getCode({ address, blockNumber: block.number }),
     client.readContract({ address: CONTRACTS.faucetSponsor, abi: sponsorAbi, functionName: 'allowanceOf', args: [address], blockNumber: block.number }).catch(() => null),
@@ -48,6 +48,7 @@ for (const { name, address } of accounts) {
         return { selector, reverted: String((error as Error).message).split('\n')[0] }
       }
     })),
+    client.readContract({ address: CONTRACTS.challengeSponsor, abi: sponsorAbi, functionName: 'remainingBudgetWei', args: [address], blockNumber: block.number }).catch(() => null),
   ])
   const balance = BigInt(proof.balance)
   const entry = {
@@ -58,10 +59,11 @@ for (const { name, address } of accounts) {
     codeLength: code ? (code.length - 2) / 2 : 0,
     faucetSponsorAllowanceWei: faucetAllowance,
     targetedSponsor: { sponsoredTarget, probes },
+    challengeSponsorBudgetWei: challengeBudget,
     testUsd: usd,
   }
   snapshot.accounts.push(entry)
-  console.log(`${name.padEnd(10)} ${address}  activated=${entry.activated}  nonce=${entry.nonce}  PHRS=${formatEther(balance)}  faucetAllowance=${faucetAllowance === null ? 'n/a' : formatEther(faucetAllowance)}  sponsoredTarget=${sponsoredTarget ?? 'n/a'}  tUSD=${formatUnits(usd, 6)}`)
+  console.log(`${name.padEnd(10)} ${address}  activated=${entry.activated}  nonce=${entry.nonce}  PHRS=${formatEther(balance)}  faucetAllowance=${faucetAllowance === null ? 'n/a' : formatEther(faucetAllowance)}  challengeBudget=${challengeBudget === null ? 'n/a' : formatEther(challengeBudget)}  tUSD=${formatUnits(usd, 6)}`)
 }
 
 mkdirSync('evidence', { recursive: true })

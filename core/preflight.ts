@@ -3,13 +3,14 @@
 // reverts that would still burn sponsor quota, and gas limits that are too small or that waste allowance.
 import { encodeFunctionData, formatEther, hexToBigInt, numberToHex, type Address, type Hex, type PublicClient } from 'viem'
 import { errorMessage, rpc } from './chain.ts'
-import { effectiveGasPrice, paymentContext, predictWillPay, sponsorAbi, type SponsoredTx, type WillPayPrediction } from './sponsored.ts'
+import { CHALLENGE_DECISIONS, effectiveGasPrice, paymentContext, predictWillPay, sponsorAbi, type SponsoredTx, type WillPayPrediction } from './sponsored.ts'
 
 export type Severity = 'PASS' | 'WARN' | 'BLOCK'
 export type CheckCode =
   | 'MAX_FEE_BELOW_BASE_FEE' | 'SPONSOR_WILL_PAY' | 'SPONSOR_WILL_REJECT' | 'SPONSOR_CALL_FAILED' | 'NAIVE_FALSE_APPROVAL'
   | 'OVER_ALLOWANCE' | 'WITHIN_ALLOWANCE' | 'BODY_OK' | 'BODY_WILL_REVERT'
   | 'GAS_TOO_LOW' | 'GAS_TIGHT' | 'GAS_OVERSIZED' | 'GAS_SIZE_OK'
+  | 'POLICY_APPROVED' | 'POLICY_DECLINED'
 
 export interface Check { code: CheckCode; severity: Severity; message: string; details?: Record<string, string> }
 
@@ -23,6 +24,8 @@ export interface PreflightReport {
   reservedWei: bigint
   recommendedGasLimit: bigint | null
   prediction: { faithful: WillPayPrediction; naive: WillPayPrediction }
+  /** The sponsor's own reason, when it exposes a read-only preview (ChallengeSponsor.checkPayment). */
+  policy: { decision: string; reserveWei: bigint; remainingWei: bigint } | null
   checks: Check[]
 }
 
@@ -75,7 +78,9 @@ export async function preflight(client: PublicClient, tx: SponsoredTx, sender: A
       'An eth_call without gasPrice approves this transaction because the node runs it with base fee 0. Tools that simulate that way would wrongly report it as sponsored.')
   }
 
-  // 2. Allowance budget, when the sponsor exposes one. FaucetSponsor reserves gasLimit × effective price.
+  // 2. Allowance budget, when the sponsor exposes one.
+  //    FaucetSponsor: allowanceOf, reserves gasLimit × effective price.
+  //    ChallengeSponsor: remainingBudgetWei, reserves gasLimit × maxFeePerGas, and checkPayment names the reason.
   const allowance = await optional(() => client.readContract({ address: tx.payer, abi: sponsorAbi, functionName: 'allowanceOf', args: [sender] }))
   if (allowance !== null) {
     const detail = { allowanceWei: allowance.toString(), reservedWei: budget.toString() }
@@ -83,6 +88,20 @@ export async function preflight(client: PublicClient, tx: SponsoredTx, sender: A
       add('OVER_ALLOWANCE', 'BLOCK', `gasLimit × effective price = ${formatEther(budget)} PHRS exceeds the sender's remaining allowance ${formatEther(allowance)} PHRS.`, detail)
     } else {
       add('WITHIN_ALLOWANCE', 'PASS', `Reserves ${formatEther(budget)} of ${formatEther(allowance)} PHRS allowance. The sponsor debits the gas LIMIT, not gas used.`, detail)
+    }
+  }
+  let policy: PreflightReport['policy'] = null
+  if (allowance === null) {
+    const preview = await optional(() => client.readContract({ address: tx.payer, abi: sponsorAbi, functionName: 'checkPayment', args: [paymentContext(tx, sender)] }))
+    if (preview) {
+      const [code, reserveWei, remainingWei] = preview
+      policy = { decision: CHALLENGE_DECISIONS[code] ?? `Decision(${code})`, reserveWei, remainingWei }
+      const detail = { decision: policy.decision, reserveWei: reserveWei.toString(), remainingBudgetWei: remainingWei.toString() }
+      if (code === 0) {
+        add('POLICY_APPROVED', 'PASS', `Sponsor policy approves. Reserves ${formatEther(reserveWei)} of ${formatEther(remainingWei)} budget (gasLimit × maxFeePerGas).`, detail)
+      } else {
+        add('POLICY_DECLINED', 'BLOCK', `Sponsor policy declines: ${policy.decision}.`, detail)
+      }
     }
   }
 
@@ -129,6 +148,6 @@ export async function preflight(client: PublicClient, tx: SponsoredTx, sender: A
   const verdict: Severity = checks.some((c) => c.severity === 'BLOCK') ? 'BLOCK' : checks.some((c) => c.severity === 'WARN') ? 'WARN' : 'PASS'
   return {
     verdict, sender, sponsor: tx.payer, block: block.number, baseFee, effectiveGasPrice: price, reservedWei: budget,
-    recommendedGasLimit: recommended, prediction: { faithful, naive }, checks,
+    recommendedGasLimit: recommended, prediction: { faithful, naive }, policy, checks,
   }
 }

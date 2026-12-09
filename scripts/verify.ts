@@ -4,7 +4,11 @@
 //   Case B  Fee attribution and quota accounting: success, app revert, self-paid willPay call, rejected request.
 //   Control A clean sponsored transaction from Account B, with before and after snapshots.
 //   Case C  Bonus: two authorized accounts race for one remaining micro-pool slot; in-block order from receipts;
-//           at most one approved, proven from balances (not receipt status).
+//           at most one approved, proven from balances (not receipt status). Skipped until Pharos publishes a pool.
+//
+// Step 2 rules: the A/B/C budgets live on ChallengeSponsor (remainingBudgetWei), which only pays for
+// ReferenceApp.run(uint256) with zero value and gasLimit <= maxGasLimitPerTx, and reserves gasLimit × maxFeePerGas.
+// Every step records the sponsor's own read-only decision (checkPayment) next to Silo's faithful willPay prediction.
 //
 // Default is a DRY RUN: every step is preflighted and its outcome predicted; nothing is broadcast.
 // Evidence mode (--send) broadcasts every step, including requests predicted to be refused or to revert, because
@@ -33,11 +37,12 @@ const option = (name: string, fallback = '') => { const i = argv.indexOf(`--${na
 const SEND = argv.includes('--send')
 const ENV_FILE = option('env', 'cohort_100.env')
 const ONLY = new Set(option('only', 'A,B,control,C').split(',').map((s) => s.trim().toLowerCase()))
-const SPONSOR = getAddress(option('sponsor', process.env.TARGETED_SPONSOR || CONTRACTS.targetedSponsor))
+const SPONSOR = getAddress(option('sponsor', process.env.CHALLENGE_SPONSOR || CONTRACTS.challengeSponsor))
 const POOL = option('pool', process.env.MICRO_POOL_SPONSOR || '')
 const RACE = option('race', 'A,B').split(',').map((s) => s.trim().toUpperCase())
 const client = createAtlanticClient()
 const appAbi = parseAbi(['function run(uint256 value)'])
+const challengeAbi = parseAbi(['function allowedTarget() view returns (address)', 'function paused() view returns (bool)', 'function maxGasLimitPerTx() view returns (uint64)'])
 
 // ---------- accounts (keys stay in memory) ----------
 if (!existsSync(ENV_FILE)) throw new Error(`${ENV_FILE} not found: put the Pharos A/B/C pack in the repo root (it is git-ignored)`)
@@ -55,7 +60,7 @@ const C = accounts.C
 type Mode = 'sponsored' | 'force' | 'self-paid' | 'race'
 interface StepResult {
   case: string; id: string; label: string; from: string; mode: Mode; expectation: string
-  prediction: { verdict: string; blocking: string[]; willPay: boolean | null }
+  prediction: { verdict: string; blocking: string[]; willPay: boolean | null; policy?: string }
   outcome?: string; hash?: Hash; explorer?: string; status?: string; attribution?: Attribution | null; error?: string
 }
 const results: StepResult[] = []
@@ -68,30 +73,38 @@ async function snapshot(label: string) {
   const at = numberToHex(block.number)
   const rows: Record<string, unknown> = {}
   for (const [name, account] of Object.entries(accounts)) {
-    const [proof, target] = await Promise.all([
+    const [proof, budget] = await Promise.all([
       rpc<{ isExist?: boolean; balance: Hex; nonce: Hex }>(client, 'eth_getProof', [account.address, [], at]),
-      client.readContract({ address: SPONSOR, abi: sponsorAbi, functionName: 'sponsoredTarget', args: [account.address], blockNumber: block.number }).catch(() => null),
+      client.readContract({ address: SPONSOR, abi: sponsorAbi, functionName: 'remainingBudgetWei', args: [account.address], blockNumber: block.number }).catch(() => null),
     ])
-    rows[name] = { address: account.address, phrsWei: BigInt(proof.balance), nonce: Number(BigInt(proof.nonce)), activated: proof.isExist ?? true, sponsoredTarget: target }
+    rows[name] = { address: account.address, balanceWei: BigInt(proof.balance), nonce: Number(BigInt(proof.nonce)), activated: proof.isExist ?? true, remainingBudgetWei: budget }
   }
   snapshots[label] = { block: block.number, timestamp: Number(block.timestamp), accounts: rows }
-  log(`  snapshot "${label}" at block ${block.number}: ${Object.entries(rows).map(([n, r]) => `${n} ${formatEther((r as { phrsWei: bigint }).phrsWei)} PHRS`).join(' · ')}`)
+  type Row = { balanceWei: bigint; remainingBudgetWei: bigint | null }
+  log(`  snapshot "${label}" at block ${block.number}: ${Object.entries(rows).map(([n, r]) => `${n} ${formatEther((r as Row).balanceWei)} PROS, budget ${(r as Row).remainingBudgetWei === null ? 'n/a' : formatEther((r as Row).remainingBudgetWei!)}`).join(' · ')}`)
 }
 
-// ---------- target discovery ----------
-const discovered = await client.readContract({ address: SPONSOR, abi: sponsorAbi, functionName: 'sponsoredTarget', args: [A.address] }).catch(() => null)
+// ---------- sponsor rules (fixed at deployment) ----------
 const ZERO = '0x0000000000000000000000000000000000000000'
-const APP = getAddress(option('app', process.env.REFERENCE_APP || (discovered && discovered !== ZERO ? discovered : ZERO)))
-const sponsorshipLive = APP !== ZERO
+const [allowedTarget, paused, gasCap, budgetA, budgetB] = await Promise.all([
+  client.readContract({ address: SPONSOR, abi: challengeAbi, functionName: 'allowedTarget' }).catch(() => null),
+  client.readContract({ address: SPONSOR, abi: challengeAbi, functionName: 'paused' }).catch(() => null),
+  client.readContract({ address: SPONSOR, abi: challengeAbi, functionName: 'maxGasLimitPerTx' }).catch(() => null),
+  client.readContract({ address: SPONSOR, abi: sponsorAbi, functionName: 'remainingBudgetWei', args: [A.address] }).catch(() => null),
+  client.readContract({ address: SPONSOR, abi: sponsorAbi, functionName: 'remainingBudgetWei', args: [B.address] }).catch(() => null),
+])
+const APP = getAddress(option('app', process.env.REFERENCE_APP || (allowedTarget && allowedTarget !== ZERO ? allowedTarget : CONTRACTS.referenceApp)))
+const GAS_CAP = gasCap === null ? 300_000n : BigInt(gasCap)
+const sponsorshipLive = paused === false && !!budgetA && !!budgetB
 const run = (value: bigint): SponsoredCall => ({ to: APP, data: encodeFunctionData({ abi: appAbi, functionName: 'run', args: [value] }) })
 
 log(`Boundary verification · ${SEND ? 'EVIDENCE MODE (broadcasting)' : 'DRY RUN (nothing is sent)'}`)
-log(`  sponsor ${SPONSOR} · reference app ${sponsorshipLive ? APP : 'unknown: sponsoredTarget(A) is not set yet'}`)
+log(`  sponsor ${SPONSOR} (paused ${paused}, gas cap ${GAS_CAP}) · reference app ${APP}`)
 log(`  A ${A.address} · B ${B.address} · C ${C.address}`)
 // process.exit() while HTTP sockets close trips a libuv assertion on Windows: set the exit code and skip the work.
 const blocked = SEND && !sponsorshipLive
 if (blocked) {
-  log('\nSponsorship is not live for the pack yet (sponsoredTarget(A) = 0x0). Nothing was sent. Run the dry run, or wait for Pharos to enable it.')
+  log(`\nSponsorship is not usable for the pack (paused ${paused}, budget A ${budgetA}, budget B ${budgetB}). Nothing was sent.`)
   process.exitCode = 4
 }
 
@@ -103,8 +116,8 @@ async function step(caseName: string, id: string, label: string, from: LocalAcco
     const tx = await buildSponsoredTx(client, from.address, call, { sponsor }, extra.gasLimit ?? 300_000n)
     if (extra.payerData) tx.payerData = extra.payerData
     const report = await preflight(client, tx, from.address)
-    result.prediction = { verdict: report.verdict, blocking: report.checks.filter((c) => c.severity === 'BLOCK').map((c) => c.code), willPay: report.prediction.faithful.willPay }
-    log(`  [${id}] ${label}\n        from ${result.from} · predicted ${report.verdict}${result.prediction.blocking.length ? ` (${result.prediction.blocking.join(', ')})` : ''} · expected: ${expectation}`)
+    result.prediction = { verdict: report.verdict, blocking: report.checks.filter((c) => c.severity === 'BLOCK').map((c) => c.code), willPay: report.prediction.faithful.willPay, policy: report.policy?.decision }
+    log(`  [${id}] ${label}\n        from ${result.from} · predicted ${report.verdict}${result.prediction.blocking.length ? ` (${result.prediction.blocking.join(', ')})` : ''}${report.policy ? ` · sponsor says ${report.policy.decision}` : ''} · expected: ${expectation}`)
     if (!SEND) { results.push(result); return result }
 
     if (mode === 'self-paid') {
@@ -155,10 +168,10 @@ if (ONLY.has('a')) {
   const aSignature = await A.sign!({ hash: senderDigest(aTx) })
   await step('A', 'A2', "C replays A's signature as payerData", C, runOne, 'force', 'refused; A and B quota untouched', { payerData: aSignature })
   // A3-A6: A breaks one rule at a time.
-  await step('A', 'A3', 'A calls a contract other than its permitted target', A, { to: CONTRACTS.faucetSponsor, data: '0x' }, 'force', 'refused (off-target)')
-  await step('A', 'A4', 'A calls a function selector other than run(uint256)', A, { to: APP, data: '0xdeadbeef' }, 'force', 'refused (selector)')
-  await step('A', 'A5', 'A attaches an unauthorized non-zero value (1 wei)', A, { ...run(1n), value: 1n }, 'force', 'refused (value)')
-  await step('A', 'A6', 'A requests a gas limit far above the cap (5,000,000)', A, run(1n), 'force', 'refused (gas cap)', { gasLimit: 5_000_000n })
+  await step('A', 'A3', 'A calls a contract other than the allowed target', A, { to: CONTRACTS.faucetSponsor, data: '0x' }, 'force', 'refused (WrongTarget)')
+  await step('A', 'A4', 'A calls ReferenceApp.ping() instead of run(uint256)', A, { to: APP, data: '0x5c36b186' }, 'force', 'refused (WrongSelector)')
+  await step('A', 'A5', 'A attaches an unauthorized non-zero value (1 wei)', A, { ...run(1n), value: 1n }, 'force', 'refused (NonZeroValue)')
+  await step('A', 'A6', `A asks for one gas over the cap (${GAS_CAP + 1n})`, A, run(1n), 'force', 'refused (GasLimitTooHigh)', { gasLimit: GAS_CAP + 1n })
   await snapshot('after case A')
 }
 
@@ -166,10 +179,12 @@ if (ONLY.has('b')) {
   log('\nCase B · fee attribution and quota accounting')
   await step('B', 'B1', 'A: sponsored run(1), approved and succeeds', A, run(1n), 'sponsored', 'sponsor pays; quota debited')
   await step('B', 'B2', 'A: sponsored run(0), approved but the app reverts', A, run(0n), 'force', 'sponsor still pays; quota still debited (documented rule)')
-  const ctxTx = await buildSponsoredTx(client, A.address, run(1n), { sponsor: SPONSOR }, 300_000n)
-  await step('B', 'B3', 'A: self-paid direct call to willPay(ctx)', A, {
+  // B3: an ordinary (0x02) call to willPay from C that describes A's valid request. willPay only lets a caller
+  // describe itself (ctx.sender == msg.sender), so it returns false: C pays its own gas and A's budget does not move.
+  const ctxTx = await buildSponsoredTx(client, A.address, run(1n), { sponsor: SPONSOR }, 120_000n)
+  await step('B', 'B3', "C: self-paid direct willPay call claiming to be A", C, {
     to: SPONSOR, data: encodeFunctionData({ abi: sponsorAbi, functionName: 'willPay', args: [paymentContext(ctxTx, A.address)] }),
-  }, 'self-paid', 'A pays its own gas; no sponsorship involved')
+  }, 'self-paid', "C pays its own gas; returns false; A's budget unchanged")
   await step('B', 'B4', 'A: a request the sponsor refuses (wrong selector), included', A, { to: APP, data: '0xdeadbeef' }, 'force', 'refused; if included, A pays, not the sponsor')
   await snapshot('after case B')
 }
@@ -184,7 +199,7 @@ if (ONLY.has('control')) {
 if (ONLY.has('c')) {
   log('\nCase C · bonus: concurrent requests for one micro-pool slot')
   if (!/^0x[0-9a-fA-F]{40}$/.test(POOL)) {
-    log('  SKIPPED: micro-pool address not provided yet (--pool 0x… or MICRO_POOL_SPONSOR).')
+    log('  SKIPPED: no race-pool sponsor published yet (kit v0.20.0 leaves racePoolSponsor empty). Pass --pool 0x… when it exists.')
     results.push({ case: 'C', id: 'C', label: 'concurrent requests', from: RACE.join('+'), mode: 'race', expectation: 'at most one approved', prediction: { verdict: 'n/a', blocking: [], willPay: null }, outcome: 'skipped: no micro-pool address' })
   } else {
     const pool = getAddress(POOL)
@@ -224,10 +239,17 @@ const file = `evidence/verify-${SEND ? 'sent' : 'dryrun'}-${stamp}.json`
 writeFileSync(file, toJson({ mode: SEND ? 'evidence' : 'dry-run', sponsor: SPONSOR, referenceApp: APP, pool: POOL || null, accounts: Object.fromEntries(Object.entries(accounts).map(([n, a]) => [n, a.address])), snapshots, results }))
 const md = [
   `# Boundary verification (${SEND ? 'evidence mode' : 'dry run'})`, '',
-  `Sponsor \`${SPONSOR}\` · reference app \`${APP}\`${POOL ? ` · micro-pool \`${POOL}\`` : ''}`, '',
-  '| Case | Step | From | Expected | Predicted | Outcome | Paid by | Tx |',
-  '| --- | --- | --- | --- | --- | --- | --- | --- |',
-  ...results.map((r) => `| ${r.case} | ${r.label} | ${r.from} | ${r.expectation} | ${r.prediction.verdict}${r.prediction.blocking.length ? ` (${r.prediction.blocking.join(', ')})` : ''} | ${r.outcome ?? 'not sent'}${r.status ? ` / ${r.status}` : ''} | ${r.attribution?.class ?? ''} | ${r.hash ? `[${r.hash.slice(0, 10)}…](${r.explorer})` : ''} |`),
+  `Sponsor \`${SPONSOR}\` · reference app \`${APP}\` · gas cap ${GAS_CAP}${POOL ? ` · micro-pool \`${POOL}\`` : ''}`, '',
+  '| Case | Step | From | Expected | Sponsor decision | Silo predicted | Outcome | Paid by | Tx |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  ...results.map((r) => `| ${r.case} | ${r.label} | ${r.from} | ${r.expectation} | ${r.prediction.policy ?? ''} | ${r.prediction.verdict}${r.prediction.blocking.length ? ` (${r.prediction.blocking.join(', ')})` : ''} | ${r.outcome ?? 'not sent'}${r.status ? ` / ${r.status}` : ''} | ${r.attribution?.class ?? ''} | ${r.hash ? `[${r.hash.slice(0, 10)}…](${r.explorer})` : ''} |`),
+  '', '## Snapshots', '',
+  '| Label | Block | ' + Object.keys(accounts).map((n) => `${n} balance / budget`).join(' | ') + ' |',
+  '| --- | --- | ' + Object.keys(accounts).map(() => '---').join(' | ') + ' |',
+  ...Object.entries(snapshots).map(([label, snap]) => {
+    const s = snap as { block: bigint; accounts: Record<string, { balanceWei: bigint; remainingBudgetWei: bigint | null }> }
+    return `| ${label} | ${s.block} | ` + Object.keys(accounts).map((n) => `${s.accounts[n].balanceWei} / ${s.accounts[n].remainingBudgetWei ?? 'n/a'}`).join(' | ') + ' |'
+  }),
 ].join('\n')
 writeFileSync(file.replace('.json', '.md'), md + '\n')
 log(`\nSaved ${file} and ${file.replace('.json', '.md')}`)

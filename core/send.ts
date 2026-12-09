@@ -51,19 +51,30 @@ async function waitForReceipt(client: PublicClient, hash: Hash, seconds = 90) {
 
 const PROBE_GAS = 1_000_000n
 
-async function probeGas(client: PublicClient, from: Address, options: SendOptions): Promise<bigint> {
-  if (options.gasLimit) return options.gasLimit
-  try {
-    const [allowance, block] = await Promise.all([
-      client.readContract({ address: options.sponsor ?? CONTRACTS.faucetSponsor, abi: sponsorAbi, functionName: 'allowanceOf', args: [from] }),
-      client.getBlock(),
-    ])
-    const price = (block.baseFeePerGas ?? 1_000_000_000n) + (options.priorityFee ?? 0n)
-    const affordable = allowance / price
-    return affordable < PROBE_GAS ? (affordable > 21_000n ? affordable : 21_000n) : PROBE_GAS
-  } catch {
-    return PROBE_GAS // sponsor without an allowance getter: size with the default
-  }
+/**
+ * Gas limit for the sizing pass, bounded by what the sponsor will accept:
+ *   - FaucetSponsor: allowanceOf / effective price (it debits gasLimit × effective price);
+ *   - ChallengeSponsor: remainingBudgetWei / maxFeePerGas (it reserves gasLimit × maxFeePerGas), and maxGasLimitPerTx.
+ * `allowanceBound` is true when the remaining allowance, not a fixed cap, is what limited the probe.
+ */
+async function probeGas(client: PublicClient, from: Address, options: SendOptions): Promise<{ gas: bigint; allowanceBound: boolean }> {
+  if (options.gasLimit) return { gas: options.gasLimit, allowanceBound: false }
+  const sponsor = options.sponsor ?? CONTRACTS.faucetSponsor
+  const read = <T,>(fn: () => Promise<T>) => fn().catch(() => null)
+  const [allowance, budget, cap, block] = await Promise.all([
+    read(() => client.readContract({ address: sponsor, abi: sponsorAbi, functionName: 'allowanceOf', args: [from] })),
+    read(() => client.readContract({ address: sponsor, abi: sponsorAbi, functionName: 'remainingBudgetWei', args: [from] })),
+    read(() => client.readContract({ address: sponsor, abi: sponsorAbi, functionName: 'maxGasLimitPerTx' })),
+    client.getBlock(),
+  ])
+  const baseFee = block.baseFeePerGas ?? 1_000_000_000n
+  const priority = options.priorityFee ?? 0n
+  const gas = cap !== null && BigInt(cap) < PROBE_GAS ? BigInt(cap) : PROBE_GAS
+  let affordable: bigint | null = null
+  if (allowance !== null) affordable = allowance / (baseFee + priority)
+  else if (budget !== null) affordable = budget / (baseFee * 2n + priority) // matches buildSponsoredTx's maxFeePerGas
+  if (affordable !== null && affordable < gas) return { gas: affordable > 21_000n ? affordable : 21_000n, allowanceBound: true }
+  return { gas, allowanceBound: false }
 }
 
 /** Sends one sponsored write. Sends are meant to be serialized by the caller (one in flight per sender). */
@@ -72,11 +83,11 @@ export async function sendSponsored(client: PublicClient, account: LocalAccount,
   // capped at what the remaining allowance can cover, so a nearly spent allowance is not refused before the real,
   // smaller limit is known.
   options.onStage?.('preflight')
-  const sizedAt = await probeGas(client, account.address, options)
+  const { gas: sizedAt, allowanceBound } = await probeGas(client, account.address, options)
   const probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
   // The call itself is fine but needs more gas than the remaining allowance pays for: that is quota exhaustion,
   // not a broken call, so report it as the sponsor refusing (the caller's fallback policy decides what happens).
-  if (!options.force && !options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && sizedAt < PROBE_GAS) {
+  if (!options.force && !options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && allowanceBound) {
     probe.checks.push({
       code: 'OVER_ALLOWANCE', severity: 'BLOCK',
       message: `This write needs about ${probe.recommendedGasLimit} gas but the remaining sponsor allowance covers only ${sizedAt}.`,

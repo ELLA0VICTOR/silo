@@ -156,7 +156,7 @@ flowchart LR
     subgraph Atlantic[Pharos Atlantic]
       direction TB
       FS[FaucetSponsor]
-      TS[TargetedSponsor]
+      TS[ChallengeSponsor<br/>+ ReferenceApp]
       ESC[AuthCaptureEscrow v1.1<br/>+ ERC3009PaymentCollector]
       REP[ERC-8004 Reputation<br/>+ Identity]
       USD[TestUSD EIP-3009]
@@ -216,23 +216,25 @@ sequenceDiagram
 
 ## Boundary verification
 
-Required for every track: a boundary-verification script, confirmed receipts for at least two boundary cases, and a successful Account B control transaction.
+Run against Step 2's **ChallengeSponsor** [`0xfa21…431B`](https://atlantic.pharosscan.xyz/address/0xfa219F1493D5ee63cEbC266327E40F0A299D431B) and **ReferenceApp** [`0x8C8b…0983`](https://atlantic.pharosscan.xyz/address/0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983), with budgets of A 0.02, B 0.01 and C 0 PROS. Before each send, the runner records Silo's own faithful `willPay` prediction next to the sponsor's own read-only reason (`checkPayment`). They agreed on every step.
 
-| Case | What is shown | Status |
+| Case | What is shown | Result |
 | --- | --- | --- |
-| Initial account and quota snapshot | A, B and C: activation, nonce, PHRS, sponsor state, at block 34255346 | **Done**: [`evidence/snapshot-initial-*.json`](evidence/) |
-| A. Identity and call isolation | C spoofing A through `payerData` (address and replayed signature); A changing target, selector, value or gas cap; A and B untouched | **Runner ready** (`npm run verify`), dry run done; runs live when TargetedSponsor is enabled for the pack |
-| B. Fee attribution and quota accounting | `run(1)` success, `run(0)` revert consuming quota, a self-paid `willPay` call and a refused request; who paid each fee | **Runner ready**; same dependency |
-| Account B control | A clean sponsored transaction from B with before and after snapshots | **Runner ready**; same dependency |
-| C. Bonus: concurrent requests | Both accounts sign first, then submit together; in-block order from `(blockNumber, transactionIndex)`; at most one approved, from sender balances, not receipt status | **Runner ready**; waiting for the micro-pool address (`--pool`) |
+| Initial snapshot | A, B and C: activation, nonce, balance, sponsor state | Block 34255346 ([`snapshot-initial`](evidence/)), and again before verification at block 34269207 |
+| A. Identity and call isolation | C uses A's address or replays A's signature as `payerData`; A goes off-target, uses the wrong selector, attaches 1 wei, or asks for one gas over the 300k cap | **6/6 refused on-chain, each paid by its sender.** A's budget stayed at exactly 0.02 and B's at 0.01. |
+| B. Fee attribution and quota accounting | `run(1)` succeeds; `run(0)` reverts but still spends quota; C calls `willPay` directly as A; a refused request | **Sponsor, sponsor, C, A**: the payer was attributed per transaction. A's budget drop equals the two approved reservations to the wei. |
+| Account B control | A clean sponsored `run(1)` from B | [`0xdc605727…`](https://atlantic.pharosscan.xyz/tx/0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d): B paid 0 PROS |
+| C. Bonus: concurrent requests | Both accounts sign first, then submit together; in-block order from `(blockNumber, transactionIndex)`; at most one approved, judged from balances, not receipt status | Runner ready. Waiting for Pharos to publish a race-pool sponsor (`--pool`). |
+
+Every hash is in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md#2-boundary-verification-step-2-against-challengesponsor).
 
 ```bash
 npm run verify                         # dry run: predicts every step, sends nothing
-npm run verify -- --send               # evidence mode: broadcasts every step and records receipts
+npm run verify -- --only A,B,control --send   # evidence mode: broadcasts every step and records receipts
 npm run verify -- --only C --pool 0x… --send
 ```
 
-Evidence mode deliberately broadcasts requests that are predicted to be refused or to revert, because the rules ask for receipts of exactly those cases; it is the only place Silo does that. With sponsorship not yet enabled for the pack it refuses to broadcast and exits with code 4. Reports go to `evidence/verify-*.json` and `.md`, and the results are collected in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md).
+Evidence mode deliberately broadcasts requests that are predicted to be refused or to revert, because the rules ask for receipts of exactly those cases; it is the only place Silo does that. If the sponsor is paused or the A/B budgets are empty, it refuses to broadcast and exits with code 4. Reports go to `evidence/verify-*.json` and `.md`, and the results are collected in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md).
 
 Expected protocol behaviour, already confirmed on Atlantic, is listed separately from discrepancies in [Fee attribution](#fee-attribution).
 
@@ -359,7 +361,7 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 
 - **Why a sandbox seller.** Pharos's x402 integration uses the `exact` scheme (immediate payment, no escrow), so no live service on Atlantic leaves holds to reclaim. Silo uses the canonical `AuthCaptureEscrow` that the x402 auth-capture scheme specifies, and a clearly labelled test seller to create real on-chain holds.
 - **Why TestUSD.** The Atlantic test USDC (`0xE0BE…4ec8`) has no EIP-3009 and a restricted mint, so it cannot fund reproducible escrow payments. TestUSD implements EIP-3009 with an open test mint.
-- **Why FaucetSponsor for the app.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei). FaucetSponsor is permissionless; the pack's TargetedSponsor is used for boundary verification.
+- **Why FaucetSponsor for the app.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei). FaucetSponsor is permissionless; the A/B/C boundary verification runs on Step 2's ChallengeSponsor.
 - **What preflight cannot do.** A prediction can be overtaken by another transaction before inclusion (the bonus race). Silo serialises its own writes, re-predicts at signing, and attributes the outcome afterwards.
 
 ---
@@ -380,7 +382,7 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 | README: what was built, intended use, how to run | This file; live app at [silo-on-pharos.vercel.app](https://silo-on-pharos.vercel.app) |
 | Verification scripts and exact commands | `npm run verify` and [Run it](#run-it) |
 | Initial account and quota snapshots | [`evidence/snapshot-initial-*.json`](evidence/) |
-| Confirmed transaction hashes, including Account B's control | [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md); B control pending sponsorship activation |
+| Confirmed transaction hashes, including Account B's control | [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md), including Account B's control `0xdc605727…` |
 | Brief fee-attribution write-up | [docs/FEE_ATTRIBUTION.md](docs/FEE_ATTRIBUTION.md) |
 
 ---
