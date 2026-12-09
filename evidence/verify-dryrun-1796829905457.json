@@ -1,0 +1,329 @@
+{
+  "mode": "dry-run",
+  "sponsor": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
+  "referenceApp": "0x0000000000000000000000000000000000000000",
+  "pool": null,
+  "accounts": {
+    "A": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+    "B": "0x5d571B6A87db09868C785908280EE801D6800e29",
+    "C": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6"
+  },
+  "snapshots": {
+    "before": {
+      "block": "34260128",
+      "timestamp": 1796829792,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "after case A": {
+      "block": "34260151",
+      "timestamp": 1796829828,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "after case B": {
+      "block": "34260167",
+      "timestamp": 1796829852,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "before B control": {
+      "block": "34260169",
+      "timestamp": 1796829859,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "after B control": {
+      "block": "34260171",
+      "timestamp": 1796829866,
+      "accounts": {
+        "A": {
+          "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "B": {
+          "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        },
+        "C": {
+          "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "sponsoredTarget": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "case": "A",
+      "id": "A1",
+      "label": "C claims A's identity through payerData (A's address)",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "A",
+      "id": "A2",
+      "label": "C replays A's signature as payerData",
+      "from": "C",
+      "mode": "force",
+      "expectation": "refused; A and B quota untouched",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "A",
+      "id": "A3",
+      "label": "A calls a contract other than its permitted target",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (off-target)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "A",
+      "id": "A4",
+      "label": "A calls a function selector other than run(uint256)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (selector)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "A",
+      "id": "A5",
+      "label": "A attaches an unauthorized non-zero value (1 wei)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (value)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "A",
+      "id": "A6",
+      "label": "A requests a gas limit far above the cap (5,000,000)",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused (gas cap)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "B",
+      "id": "B1",
+      "label": "A: sponsored run(1), approved and succeeds",
+      "from": "A",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; quota debited",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "B",
+      "id": "B2",
+      "label": "A: sponsored run(0), approved but the app reverts",
+      "from": "A",
+      "mode": "force",
+      "expectation": "sponsor still pays; quota still debited (documented rule)",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "B",
+      "id": "B3",
+      "label": "A: self-paid direct call to willPay(ctx)",
+      "from": "A",
+      "mode": "self-paid",
+      "expectation": "A pays its own gas; no sponsorship involved",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "B",
+      "id": "B4",
+      "label": "A: a request the sponsor refuses (wrong selector), included",
+      "from": "A",
+      "mode": "force",
+      "expectation": "refused; if included, A pays, not the sponsor",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "control",
+      "id": "B-control",
+      "label": "B: clean sponsored run(1)",
+      "from": "B",
+      "mode": "sponsored",
+      "expectation": "sponsor pays; B's quota still usable",
+      "prediction": {
+        "verdict": "BLOCK",
+        "blocking": [
+          "SPONSOR_WILL_REJECT"
+        ],
+        "willPay": false
+      }
+    },
+    {
+      "case": "C",
+      "id": "C",
+      "label": "concurrent requests",
+      "from": "A+B",
+      "mode": "race",
+      "expectation": "at most one approved",
+      "prediction": {
+        "verdict": "n/a",
+        "blocking": [],
+        "willPay": null
+      },
+      "outcome": "skipped: no micro-pool address"
+    }
+  ]
+}

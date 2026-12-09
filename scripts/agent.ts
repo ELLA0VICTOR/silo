@@ -126,14 +126,14 @@ emit('start', `agent ${account.address} · activated=${act.exists} · ${formatEt
 if (!act.exists) {
   emit('error', 'this address is not activated on Pharos: send it any amount of PHRS once, then run again')
   saveReport('not-activated')
-  process.exit(2)
+  process.exitCode = 2
 }
-if (SANDBOX) await sandbox()
+if (act.exists && SANDBOX) await sandbox()
 
 const skip = new Set<string>()
-let outcome = 'done'
+let outcome = act.exists ? 'done' : 'not-activated'
 try {
-  for (;;) {
+  for (; act.exists;) {
     const { jobs } = await loadCloseout(client, account.address)
     const plan = planNext(jobs, skip)
     if (plan) {
@@ -159,5 +159,6 @@ try {
 }
 const end = await balances(client, account.address)
 emit('summary', `agent PHRS ${formatEther(start.phrs)} -> ${formatEther(end.phrs)} · tUSD ${formatUnits(start.usd, 6)} -> ${formatUnits(end.usd, 6)} · allowance left ${formatEther(end.allowance)}`)
-saveReport(outcome)
-process.exit(outcome === 'exhausted' ? 3 : outcome === 'error' ? 2 : 0)
+if (act.exists) saveReport(outcome)
+// Exit code without process.exit(): avoids a libuv assertion on Windows while HTTP sockets close.
+process.exitCode = outcome === 'exhausted' ? 3 : outcome === 'done' ? 0 : 2

@@ -15,7 +15,14 @@ export interface SendOptions {
   priorityFee?: bigint
   /** Progress callback for UIs: each step the send passes through. */
   onStage?: (stage: SendStage) => void
+  /**
+   * Evidence mode (boundary verification only): broadcast even when preflight predicts a refusal or a revert, so
+   * the chain's real behaviour is recorded. The prediction is still returned for comparison. Never used by the app.
+   */
+  force?: boolean
 }
+
+const FORCED_GAS = 200_000n
 
 export type SendStage = 'preflight' | 'signing' | 'broadcast' | 'confirming'
 
@@ -69,7 +76,7 @@ export async function sendSponsored(client: PublicClient, account: LocalAccount,
   const probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
   // The call itself is fine but needs more gas than the remaining allowance pays for: that is quota exhaustion,
   // not a broken call, so report it as the sponsor refusing (the caller's fallback policy decides what happens).
-  if (!options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && sizedAt < PROBE_GAS) {
+  if (!options.force && !options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && sizedAt < PROBE_GAS) {
     probe.checks.push({
       code: 'OVER_ALLOWANCE', severity: 'BLOCK',
       message: `This write needs about ${probe.recommendedGasLimit} gas but the remaining sponsor allowance covers only ${sizedAt}.`,
@@ -77,12 +84,13 @@ export async function sendSponsored(client: PublicClient, account: LocalAccount,
     probe.verdict = 'BLOCK'
     return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
   }
-  const gasLimit = options.gasLimit ?? probe.recommendedGasLimit
-  if (probe.verdict === 'BLOCK' || gasLimit === null) return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
+  const gasLimit = options.gasLimit ?? probe.recommendedGasLimit ?? (options.force ? FORCED_GAS : null)
+  if (!options.force && (probe.verdict === 'BLOCK' || gasLimit === null)) return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
+  if (gasLimit === null) return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
 
   const tx = await buildSponsoredTx(client, account.address, call, options, gasLimit)
   const report = await preflight(client, tx, account.address)
-  if (report.verdict === 'BLOCK') return { sent: false, reason: 'PREFLIGHT_BLOCKED', report }
+  if (report.verdict === 'BLOCK' && !options.force) return { sent: false, reason: 'PREFLIGHT_BLOCKED', report }
 
   options.onStage?.('signing')
   const { raw, hash } = await signSponsored(account, tx)
@@ -122,3 +130,12 @@ export async function estimateSelfPayCost(client: PublicClient, from: Address, c
   ])
   return ((gas * 12n) / 10n) * (block.baseFeePerGas ?? 1_000_000_000n)
 }
+
+/** Build and sign a sponsored write without broadcasting it (used to submit concurrent requests together). */
+export async function signOnly(client: PublicClient, account: LocalAccount, call: SponsoredCall, gasLimit: bigint, options: SendOptions = {}) {
+  const tx = await buildSponsoredTx(client, account.address, call, options, gasLimit)
+  const signed = await signSponsored(account, tx)
+  return { tx, ...signed }
+}
+
+export { waitForReceipt }

@@ -6,6 +6,7 @@ import { REPO_URL } from '../site.ts'
 const LINKS = [
   { href: '#product', label: 'Product' },
   { href: '#how', label: 'How it works' },
+  { href: '#try', label: 'Try it' },
   { href: '#proof', label: 'Proof' },
   { href: '#docs', label: 'Docs' },
 ]

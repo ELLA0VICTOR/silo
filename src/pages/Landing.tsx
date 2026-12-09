@@ -3,6 +3,7 @@ import { Nav } from '../components/Nav.tsx'
 import { Hero } from '../landing/Hero.tsx'
 import { ProductTabs } from '../landing/ProductTabs.tsx'
 import { HowItWorks } from '../landing/HowItWorks.tsx'
+import { TryIt } from '../landing/TryIt.tsx'
 import { Proof } from '../landing/Proof.tsx'
 import { FinalCta, Footer, OpenSource } from '../landing/Closing.tsx'
 
@@ -20,6 +21,7 @@ export default function Landing() {
         <Hero />
         <ProductTabs />
         <HowItWorks />
+        <TryIt />
         <Proof />
         <OpenSource />
         <FinalCta />

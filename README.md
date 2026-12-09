@@ -221,10 +221,18 @@ Required for every track: a boundary-verification script, confirmed receipts for
 | Case | What is shown | Status |
 | --- | --- | --- |
 | Initial account and quota snapshot | A, B and C: activation, nonce, PHRS, sponsor state, at block 34255346 | **Done**: [`evidence/snapshot-initial-*.json`](evidence/) |
-| A. Identity and call isolation | C spoofing A through `payerData`; A changing target, selector, value or gas cap; A and B quotas untouched | Script in progress; runs when TargetedSponsor sponsorship is enabled for the pack |
-| B. Fee attribution and quota accounting | `run(0)` revert consuming quota, interleaved with a self-paid `willPay` call and a rejected request; who paid each fee | Script in progress; same dependency |
-| Account B control | A clean sponsored transaction from B with before and after snapshots | Same dependency |
-| C. Bonus: concurrent requests | Two simultaneous requests for one micro-pool slot; in-block order from `transactionIndex`; at most one approved, from quota and balance deltas, not receipt status | Script in progress; waiting for the micro-pool address |
+| A. Identity and call isolation | C spoofing A through `payerData` (address and replayed signature); A changing target, selector, value or gas cap; A and B untouched | **Runner ready** (`npm run verify`), dry run done; runs live when TargetedSponsor is enabled for the pack |
+| B. Fee attribution and quota accounting | `run(1)` success, `run(0)` revert consuming quota, a self-paid `willPay` call and a refused request; who paid each fee | **Runner ready**; same dependency |
+| Account B control | A clean sponsored transaction from B with before and after snapshots | **Runner ready**; same dependency |
+| C. Bonus: concurrent requests | Both accounts sign first, then submit together; in-block order from `(blockNumber, transactionIndex)`; at most one approved, from sender balances, not receipt status | **Runner ready**; waiting for the micro-pool address (`--pool`) |
+
+```bash
+npm run verify                         # dry run: predicts every step, sends nothing
+npm run verify -- --send               # evidence mode: broadcasts every step and records receipts
+npm run verify -- --only C --pool 0x… --send
+```
+
+Evidence mode deliberately broadcasts requests that are predicted to be refused or to revert, because the rules ask for receipts of exactly those cases; it is the only place Silo does that. With sponsorship not yet enabled for the pack it refuses to broadcast and exits with code 4. Reports go to `evidence/verify-*.json` and `.md`, and the results are collected in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md).
 
 Expected protocol behaviour, already confirmed on Atlantic, is listed separately from discrepancies in [Fee attribution](#fee-attribution).
 
@@ -241,7 +249,7 @@ Who paid is read from the **sender's balance** at block `N-1` and `N` (net of va
 | Refused by `willPay`, still included | **Sender** (status 0) | Not debited | `0xfc76e7a2…`: sender paid 34,872 gas; `receipt.payer` still names the sponsor |
 | Self-paid with consent (Silo fallback) | Sender | Not used | `0x9e5a10b5…`, attributed `SELF_PAID` |
 
-Classes reported by `core/attribute.ts`: `SPONSORED_SUCCESS`, `SPONSORED_APP_REVERT`, `SPONSORSHIP_REJECTED_SENDER_PAID`, `SELF_PAID`, `AMBIGUOUS_SAME_BLOCK`, `UNRECONCILED`.
+Full write-up: [docs/FEE_ATTRIBUTION.md](docs/FEE_ATTRIBUTION.md). Classes reported by `core/attribute.ts`: `SPONSORED_SUCCESS`, `SPONSORED_APP_REVERT`, `SPONSORSHIP_REJECTED_SENDER_PAID`, `SELF_PAID`, `AMBIGUOUS_SAME_BLOCK`, `UNRECONCILED`.
 
 Two observations, recorded as expected behaviour rather than vulnerabilities: a refused sponsorship can be included and charged to the sender (stated in the challenge rules), and `receipt.payer` echoes the requested payer even when the sender paid.
 
@@ -288,7 +296,8 @@ npm run dev                      # app at http://localhost:5173 (landing) and /a
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | 0x53 codec against the official proposal test vector |
+| `npm test` | 10 tests: the 0x53 spec vector, payment IDs against the escrow, job states, planner |
+| `npm run verify` | Boundary verification: dry run by default, `--send` for evidence mode ([below](#boundary-verification)) |
 | `npm run typecheck:core` | Typecheck the engine and scripts |
 | `npm run new-wallet` | Write a fresh testnet key to `.env` (git-ignored) |
 | `npm run agent -- --sandbox --watch` | Headless Autopilot: create demo jobs, then close them out |
@@ -320,13 +329,14 @@ silo/
 │   ├── src/vendor/           commerce-payments v1.1.0 and ERC-8004, byte-for-byte
 │   ├── src/                  TestUSD, Erc8004Bootstrap, DemoSeller
 │   └── test/CloseOut.t.sol   Reclaim, rating and fixture tests
-├── scripts/                  agent, deploy, day1, snapshot, warmup, new-wallet, gen-abi
+├── scripts/                  agent, verify, deploy, day1, snapshot, warmup, new-wallet, gen-abi
 ├── skills/silo-closeout/     SKILL.md in the PharosNetwork/examples format
 ├── src/                      Web app: landing page (/) and agent inbox (/app)
-├── test/                     Spec test vector
+├── test/                     Spec test vector and close-out logic tests
 ├── evidence/                 Snapshots, run logs and session reports
 ├── deployments/              atlantic.json
-└── docs/assets/              README assets
+├── docs/                     FEE_ATTRIBUTION.md, README assets
+└── SUBMISSION_PROOF.md       Snapshots, boundary results and confirmed transactions
 ```
 
 ---
@@ -368,10 +378,10 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 | --- | --- |
 | Reusable source code | [`core/`](core/), [`contracts/`](contracts/), [`scripts/agent.ts`](scripts/agent.ts), [`skills/`](skills/) |
 | README: what was built, intended use, how to run | This file; live app at [silo-on-pharos.vercel.app](https://silo-on-pharos.vercel.app) |
-| Verification scripts and exact commands | [Run it](#run-it); boundary runner in progress |
+| Verification scripts and exact commands | `npm run verify` and [Run it](#run-it) |
 | Initial account and quota snapshots | [`evidence/snapshot-initial-*.json`](evidence/) |
-| Confirmed transaction hashes, including Account B's control | [Proof](#proof-on-atlantic); B control pending sponsorship activation |
-| Brief fee-attribution write-up | [Fee attribution](#fee-attribution) |
+| Confirmed transaction hashes, including Account B's control | [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md); B control pending sponsorship activation |
+| Brief fee-attribution write-up | [docs/FEE_ATTRIBUTION.md](docs/FEE_ATTRIBUTION.md) |
 
 ---
 
