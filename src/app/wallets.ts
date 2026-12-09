@@ -4,7 +4,8 @@ import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from 
 import type { Address, Hex } from 'viem'
 
 /** A wallet the console can show. Without an account it is read-only: every action is disabled. */
-export interface Wallet { id: string; label: string; address: Address; account?: PrivateKeyAccount; generated?: boolean }
+/** owner: the connected browser wallet this agent belongs to (agent wallets only). */
+export interface Wallet { id: string; label: string; address: Address; account?: PrivateKeyAccount; generated?: boolean; owner?: Address }
 
 const KEY = /^(0x)?[0-9a-fA-F]{64}$/
 
@@ -44,3 +45,7 @@ export const shortAddress = (address: string) => `${address.slice(0, 6)}…${add
 
 /** Read-only view of the demo agent: the wallet that already closed out real jobs on Atlantic. */
 export const DEMO_WALLET: Wallet = { id: 'demo-0x1b5c7b483471c687eda994730c2d352819e17200', label: 'Demo agent', address: '0x1B5C7b483471c687eDa994730c2d352819e17200' }
+
+export function agentWallet(account: PrivateKeyAccount, owner: Address): Wallet {
+  return { id: `agent-${account.address.toLowerCase()}`, label: 'Your agent', address: account.address, account, owner }
+}

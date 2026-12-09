@@ -76,13 +76,18 @@ An agent without gas can do neither, so its money stays locked and its reviews n
 
 **Fastest path, no keys:** open **[silo-on-pharos.vercel.app/app](https://silo-on-pharos.vercel.app/app)**. It starts on a read-only view of the demo agent, a wallet that really escrowed, reclaimed and rated payments on Atlantic. Nothing to install.
 
-**Act as an agent, in three clicks:**
+**Act as an agent, with your own browser wallet:**
 
-1. **Load a wallet.** Drop an env file or paste a testnet key. Keys stay in the browser tab's memory only.
-2. **Testnet sandbox → Pay for 3 jobs.** This escrows three payments with a test seller; two holds expire after about a minute.
-3. **Autopilot on.** Silo reclaims the expired holds and rates the delivered job. Every write is sponsored; "Gas you paid" stays at 0.
+1. **Connect wallet.** Any browser wallet (MetaMask, Rabby, OKX, Bitget). Silo adds Pharos Atlantic to it if needed.
+2. **Sign to create your agent.** One free message. Silo derives a separate **agent wallet** from that signature, inside the page. Reconnecting the same wallet restores the same agent on any device; nothing is stored, sent or pasted.
+3. **Activate once.** If the agent is new, your wallet sends it 0.001 PHRS: a normal transfer, and the only transaction you pay for.
+4. **Testnet sandbox → Pay for 3 jobs**, then **Autopilot on.** The agent reclaims the expired holds and rates the delivered job. Every write is a sponsored `0x53`; "Gas you paid" stays at 0.
 
-A **fresh account** works the same way: *New key* shows **Not activated**, one transfer of any amount activates it, and every write after that is sponsored. To see the fallback, tick *Drain the allowance faster*: when the sponsor would refuse, Silo stops and offers **Wait**, **Pay this one myself** or **Cancel**.
+Why a separate agent wallet: browser wallets cannot sign Pharos type-`0x53` transactions (they sign only standard transaction types and refuse raw-hash signing). The agent key signs the `0x53` transactions; your wallet only signs a free message and the one activation transfer. Silo never asks for a seed phrase or private key.
+
+To see the fallback, tick *Drain the allowance faster*: when the sponsor would refuse, Silo stops and offers **Wait**, **Pay this one myself** or **Cancel**.
+
+Developers can still import a testnet key or the Pharos A/B/C pack under *Developer* in the connect dialog, for example to act as the assigned boundary accounts.
 
 ---
 
