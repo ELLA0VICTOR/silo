@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createWalletClient, http, parseEther } from 'viem'
-import { FiArrowLeft, FiChevronDown, FiKey, FiLogOut, FiPlus, FiRefreshCw } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowUpRight, FiChevronDown, FiDroplet, FiKey, FiLogOut, FiPlus, FiRefreshCw } from 'react-icons/fi'
 import { atlantic, createAtlanticClient, rpcUrl } from '../../core/chain.ts'
 import { Logo } from '../components/Logo.tsx'
 import { ConnectDialog } from '../app/ConnectDialog.tsx'
@@ -10,6 +10,7 @@ import { ActivityPanel, AutopilotPanel, FallbackDialog, InboxPanel, SandboxPanel
 import { Spinner } from '../app/ui.tsx'
 import { useConsole } from '../app/useConsole.ts'
 import { DEMO_WALLET, shortAddress, type Wallet } from '../app/wallets.ts'
+import { PHAROS_FAUCET_URL } from '../site.ts'
 
 const reader = createAtlanticClient()
 
@@ -36,6 +37,11 @@ function WalletMenu({ wallets, active, onSelect, onLoad, onForget }: {
                 <span className="font-mono text-[12px] text-dim">{shortAddress(wallet.address)}</span>
               </button>
             ))}
+            <a href={PHAROS_FAUCET_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}
+              className="flex items-center justify-between gap-3 border-t border-white/[.08] px-4 py-3 text-[13.5px] text-mute hover:bg-white/[.04] hover:text-paper">
+              <span className="flex items-center gap-2"><FiDroplet size={14} /> Get test PHRS</span>
+              <span className="flex items-center gap-1 text-[12px] text-dim">Pharos faucet <FiArrowUpRight size={12} /></span>
+            </a>
             <div className="flex border-t border-white/[.08]">
               <button onClick={() => { onLoad(); setOpen(false) }} className="flex flex-1 items-center gap-2 px-4 py-3 text-[13.5px] text-mute hover:text-paper"><FiPlus size={14} /> Connect wallet</button>
               {wallets.some((wallet) => wallet.account) && (

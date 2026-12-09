@@ -4,6 +4,8 @@ import { DEPLOYMENT } from '../core/generated.ts'
 /** Set to the public repository once it exists. */
 export const REPO_URL = 'https://github.com/ELLA0VICTOR/silo'
 export const SITE_URL = 'https://silo-on-pharos.vercel.app'
+/** Official Pharos faucet for test PHRS. */
+export const PHAROS_FAUCET_URL = 'https://port.pharos.xyz/faucet'
 export const EXPLORER = 'https://atlantic.pharosscan.xyz'
 export const FAUCET_SPONSOR = '0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356'
 

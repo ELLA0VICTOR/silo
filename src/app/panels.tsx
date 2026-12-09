@@ -4,6 +4,7 @@ import type { CloseoutJob } from '../../core/closeout.ts'
 import { EXPLORER } from '../../core/chain.ts'
 import { DEMO_GAS_LIMIT, type ConsoleState, type Entry } from './useConsole.ts'
 import { shortAddress, type Wallet } from './wallets.ts'
+import { PHAROS_FAUCET_URL } from '../site.ts'
 import { countdown, phrs, Pill, Spinner, usd, type Tone } from './ui.tsx'
 
 const STAGE_LABEL = { preflight: 'Checking with the sponsor', signing: 'Signing 0x53', broadcast: 'Broadcasting', confirming: 'Confirming on Atlantic' } as const
@@ -78,8 +79,17 @@ export function SummaryCard({ wallet, state, onActivate, canActivate, activateFr
             <span className="font-[620]">Activate once.</span> <span className="text-mute">This address doesn't exist on Pharos yet. One incoming transfer of any size activates it; after that every write here is sponsored.</span>
           </p>
           {canActivate
-            ? <button onClick={onActivate} className="rounded-[11px] bg-white px-4 py-2 text-[13.5px] font-[620] text-[#09090b]">{activateFromOwner ? 'Activate from your wallet · 0.001 PHRS' : 'Activate with 0.001 PHRS'}</button>
-            : <span className="text-[12.5px] text-dim">Send any PHRS to {shortAddress(wallet.address)}; Silo re-checks every few seconds.</span>}
+            ? (
+              <span className="flex flex-wrap items-center gap-3">
+                <button onClick={onActivate} className="rounded-[11px] bg-white px-4 py-2 text-[13.5px] font-[620] text-[#09090b]">{activateFromOwner ? 'Activate from your wallet · 0.001 PHRS' : 'Activate with 0.001 PHRS'}</button>
+                <a href={PHAROS_FAUCET_URL} target="_blank" rel="noreferrer" className="text-[12.5px] text-mute underline decoration-white/25 underline-offset-4 hover:text-paper">No PHRS? Pharos faucet</a>
+              </span>
+            )
+            : (
+              <span className="text-[12.5px] text-dim">
+                Send any PHRS to {shortAddress(wallet.address)} (get some from the <a href={PHAROS_FAUCET_URL} target="_blank" rel="noreferrer" className="text-mute underline underline-offset-4 hover:text-paper">Pharos faucet</a>); Silo re-checks every few seconds.
+              </span>
+            )}
         </div>
       )}
     </Panel>

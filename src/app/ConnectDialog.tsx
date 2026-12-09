@@ -4,6 +4,7 @@ import { ImportWallet } from './ImportWallet.tsx'
 import { connectOwner, deriveAgent, injectedProvider, isUserRejection, type Owner } from './injected.ts'
 import { Spinner } from './ui.tsx'
 import { agentWallet, shortAddress, type Wallet } from './wallets.ts'
+import { PHAROS_FAUCET_URL } from '../site.ts'
 
 function Step({ index, title, body, done, children }: { index: number; title: string; body: string; done: boolean; children: ReactNode }) {
   return (
@@ -65,7 +66,7 @@ export function ConnectDialog({ owner, onOwner, onAgent, onImport, onClose }: {
         <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full text-mute hover:bg-white/[.06] hover:text-paper sm:top-5 sm:right-5"><FiX /></button>
         <p className="kicker">Get started</p>
         <h2 id="connect-title" className="heading mt-3 text-[26px] sm:text-[30px]">Connect your wallet</h2>
-        <p className="mt-2 max-w-[44ch] text-[14px] leading-relaxed text-mute">Your wallet owns a separate agent wallet. The agent closes out payments gaslessly; you only pay once, to activate it.</p>
+        <p className="mt-2 max-w-[44ch] text-[14px] leading-relaxed text-mute">Your wallet owns a separate agent wallet. The agent closes out payments gaslessly; you only pay once, 0.001 PHRS to activate it. Need PHRS? Use the <a href={PHAROS_FAUCET_URL} target="_blank" rel="noreferrer" className="text-paper underline decoration-white/30 underline-offset-4">Pharos faucet</a>.</p>
 
         <div className="mt-6 space-y-3">
           <Step index={1} title="Connect wallet" done={Boolean(owner)}

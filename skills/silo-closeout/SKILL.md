@@ -26,6 +26,7 @@ If the agent holds no PHRS, it can do neither. Pharos native sponsored transacti
 | Network Identifier | `eip155:688689` |
 | RPC URL | https://atlantic.dplabs-internal.com |
 | Explorer | https://atlantic.pharosscan.xyz |
+| Faucet (test PHRS) | https://port.pharos.xyz/faucet |
 | FaucetSponsor (permissionless, 0.01 PHRS per sender per day) | `0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356` |
 | Silo deployments (escrow, ERC-8004, test token, demo seller) | [`deployments/atlantic.json`](../../deployments/atlantic.json) |
 
@@ -52,7 +53,7 @@ If the agent holds no PHRS, it can do neither. Pharos native sponsored transacti
 git clone https://github.com/ELLA0VICTOR/silo.git && cd silo
 npm install
 npm run new-wallet        # writes a fresh testnet key to .env (git-ignored) and prints its address
-# send that address any amount of PHRS once (activation), then:
+# send that address any amount of PHRS once (activation); get test PHRS at https://port.pharos.xyz/faucet, then:
 npm run agent -- --sandbox --watch
 ```
 
@@ -118,7 +119,7 @@ if (plan) {
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `80004 INVALID_ACCOUNT_ADDRESS` | Sender not activated | Send it any amount of PHRS once |
+| `80004 INVALID_ACCOUNT_ADDRESS` | Sender not activated | Send it any amount of PHRS once ([Pharos faucet](https://port.pharos.xyz/faucet)) |
 | Agent exits with code 3 | Daily sponsor allowance used up | Wait for the reset, or `--on-exhausted self-pay` |
 | `BODY_WILL_REVERT` on reclaim | Not expired yet, already reclaimed, or captured | Nothing to do; the write is skipped, not sent |
 | `Self-feedback not allowed` | The agent owns or operates the rated agent ID | Rate a seller the agent does not control |
