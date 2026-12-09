@@ -4,7 +4,7 @@ import { createWalletClient, http, type Address, type Hash, type Hex, type Local
 import { atlantic, ATLANTIC_CHAIN_ID, CONTRACTS, rpc, rpcUrl } from './chain.ts'
 import { attribute, type Attribution } from './attribute.ts'
 import { preflight, type PreflightReport } from './preflight.ts'
-import { signSponsored, type SponsoredTx } from './sponsored.ts'
+import { signSponsored, sponsorAbi, type SponsoredTx } from './sponsored.ts'
 
 export interface SponsoredCall { to: Address; data: Hex; value?: bigint }
 
@@ -42,11 +42,41 @@ async function waitForReceipt(client: PublicClient, hash: Hash, seconds = 90) {
   throw new Error(`No receipt for ${hash} after ${seconds}s`)
 }
 
+const PROBE_GAS = 1_000_000n
+
+async function probeGas(client: PublicClient, from: Address, options: SendOptions): Promise<bigint> {
+  if (options.gasLimit) return options.gasLimit
+  try {
+    const [allowance, block] = await Promise.all([
+      client.readContract({ address: options.sponsor ?? CONTRACTS.faucetSponsor, abi: sponsorAbi, functionName: 'allowanceOf', args: [from] }),
+      client.getBlock(),
+    ])
+    const price = (block.baseFeePerGas ?? 1_000_000_000n) + (options.priorityFee ?? 0n)
+    const affordable = allowance / price
+    return affordable < PROBE_GAS ? (affordable > 21_000n ? affordable : 21_000n) : PROBE_GAS
+  } catch {
+    return PROBE_GAS // sponsor without an allowance getter: size with the default
+  }
+}
+
 /** Sends one sponsored write. Sends are meant to be serialized by the caller (one in flight per sender). */
 export async function sendSponsored(client: PublicClient, account: LocalAccount, call: SponsoredCall, options: SendOptions = {}): Promise<SendResult> {
-  // First pass sizes gas; second pass re-predicts with the exact gas limit that will be signed.
+  // First pass sizes gas; second pass re-predicts with the exact gas limit that will be signed. The sizing pass is
+  // capped at what the remaining allowance can cover, so a nearly spent allowance is not refused before the real,
+  // smaller limit is known.
   options.onStage?.('preflight')
-  const probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options), account.address)
+  const sizedAt = await probeGas(client, account.address, options)
+  const probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
+  // The call itself is fine but needs more gas than the remaining allowance pays for: that is quota exhaustion,
+  // not a broken call, so report it as the sponsor refusing (the caller's fallback policy decides what happens).
+  if (!options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && sizedAt < PROBE_GAS) {
+    probe.checks.push({
+      code: 'OVER_ALLOWANCE', severity: 'BLOCK',
+      message: `This write needs about ${probe.recommendedGasLimit} gas but the remaining sponsor allowance covers only ${sizedAt}.`,
+    })
+    probe.verdict = 'BLOCK'
+    return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
+  }
   const gasLimit = options.gasLimit ?? probe.recommendedGasLimit
   if (probe.verdict === 'BLOCK' || gasLimit === null) return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
 

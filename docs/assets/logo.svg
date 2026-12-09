@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="1" y="1" width="126" height="126" rx="30" fill="#0a0a0b" stroke="#2a2a2d" stroke-width="2"/>
+  <defs>
+    <path id="arc-arrow" d="M1.06 14.65a15 15 0 0 1 29.88 0h-3.66a11.36 11.36 0 0 0-21.39-3.83H17.5V8.15l6.15 4.55-6.15 3.4v-1.45Z"/>
+  </defs>
+  <g transform="translate(28 28) scale(2.25)" fill="#f7f7f8">
+    <use xlink:href="#arc-arrow" href="#arc-arrow"/>
+    <use xlink:href="#arc-arrow" href="#arc-arrow" transform="rotate(180 16 16)"/>
+  </g>
+</svg>

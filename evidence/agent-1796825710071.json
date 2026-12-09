@@ -1,0 +1,47 @@
+{
+  "agent": "silo",
+  "network": "pharos-atlantic",
+  "chainId": 688689,
+  "wallet": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "outcome": "done",
+  "events": [
+    {
+      "at": "2026-12-09T14:14:02.576Z",
+      "type": "start",
+      "message": "agent 0x1B5C7b483471c687eDa994730c2d352819e17200 · activated=true · 0.000203107 of 0.01 PHRS sponsor allowance left today"
+    },
+    {
+      "at": "2026-12-09T14:14:22.858Z",
+      "type": "sponsored",
+      "message": "reclaim job #6 (4 tUSD): SPONSORED_SUCCESS: fee 0.000076322 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "hash": "0x4710fb4b410d5656afe6a799aca154b8b98c8575cba97b923e2d970917c9e147",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x4710fb4b410d5656afe6a799aca154b8b98c8575cba97b923e2d970917c9e147",
+      "gasLimit": "115985"
+    },
+    {
+      "at": "2026-12-09T14:14:34.737Z",
+      "type": "not-sent",
+      "message": "reclaim job #7 (2.5 tUSD): GAS_TOO_LOW (predicted to fail, nothing broadcast)"
+    },
+    {
+      "at": "2026-12-09T14:14:49.808Z",
+      "type": "not-sent",
+      "message": "rate job #8 90/100: GAS_TOO_LOW (predicted to fail, nothing broadcast)"
+    },
+    {
+      "at": "2026-12-09T14:15:03.465Z",
+      "type": "not-sent",
+      "message": "rate job #2 90/100: GAS_TOO_LOW (predicted to fail, nothing broadcast)"
+    },
+    {
+      "at": "2026-12-09T14:15:09.375Z",
+      "type": "idle",
+      "message": "nothing left to close out"
+    },
+    {
+      "at": "2026-12-09T14:15:10.070Z",
+      "type": "summary",
+      "message": "agent PHRS 0.014775412 -> 0.014775412 · tUSD 51.5 -> 55.5 · allowance left 0.000087122"
+    }
+  ]
+}

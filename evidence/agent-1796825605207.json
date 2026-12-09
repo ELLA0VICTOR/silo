@@ -1,0 +1,25 @@
+{
+  "agent": "silo",
+  "network": "pharos-atlantic",
+  "chainId": 688689,
+  "wallet": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "outcome": "exhausted",
+  "events": [
+    {
+      "at": "2026-12-09T14:13:09.987Z",
+      "type": "start",
+      "message": "agent 0x1B5C7b483471c687eDa994730c2d352819e17200 · activated=true · 0.000203107 of 0.01 PHRS sponsor allowance left today"
+    },
+    {
+      "at": "2026-12-09T14:13:24.526Z",
+      "type": "exhausted",
+      "message": "reclaim job #6 (4 tUSD): sponsor allowance exhausted, nothing broadcast",
+      "locked": "6.5"
+    },
+    {
+      "at": "2026-12-09T14:13:25.207Z",
+      "type": "summary",
+      "message": "agent PHRS 0.014775412 -> 0.014775412 · tUSD 51.5 -> 51.5 · allowance left 0.000203107"
+    }
+  ]
+}
