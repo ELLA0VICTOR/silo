@@ -26,7 +26,7 @@
 An inbox for an AI agent's payments on Pharos.<br />
 Reclaim money stuck with sellers who never delivered, rate the ones who did, all from the agent's own address, with native sponsorship paying every fee.
 
-[Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Verification](#boundary-verification) · [Fee attribution](#fee-attribution) · [Proof](#proof-on-atlantic) · [Run it](#run-it)
+**[Live demo](https://silo-on-pharos.vercel.app)** · [Open the app](https://silo-on-pharos.vercel.app/app) · [Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Verification](#boundary-verification) · [Fee attribution](#fee-attribution) · [Proof](#proof-on-atlantic) · [Run it](#run-it)
 
 </div>
 
@@ -74,7 +74,7 @@ An agent without gas can do neither, so its money stays locked and its reviews n
 
 ## Try it
 
-**Fastest path, no keys:** run the app and open `/app`. It starts on a read-only view of the demo agent, a wallet that really escrowed, reclaimed and rated payments on Atlantic.
+**Fastest path, no keys:** open **[silo-on-pharos.vercel.app/app](https://silo-on-pharos.vercel.app/app)**. It starts on a read-only view of the demo agent, a wallet that really escrowed, reclaimed and rated payments on Atlantic. Nothing to install.
 
 **Act as an agent, in three clicks:**
 
@@ -362,7 +362,7 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 | Pharos asked for | Where |
 | --- | --- |
 | Reusable source code | [`core/`](core/), [`contracts/`](contracts/), [`scripts/agent.ts`](scripts/agent.ts), [`skills/`](skills/) |
-| README: what was built, intended use, how to run | This file |
+| README: what was built, intended use, how to run | This file; live app at [silo-on-pharos.vercel.app](https://silo-on-pharos.vercel.app) |
 | Verification scripts and exact commands | [Run it](#run-it); boundary runner in progress |
 | Initial account and quota snapshots | [`evidence/snapshot-initial-*.json`](evidence/) |
 | Confirmed transaction hashes, including Account B's control | [Proof](#proof-on-atlantic); B control pending sponsorship activation |
