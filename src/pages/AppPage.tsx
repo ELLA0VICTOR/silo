@@ -71,7 +71,7 @@ export default function AppPage() {
   const state = useConsole(active)
 
   useEffect(() => {
-    document.title = 'Silo · Console'
+    document.title = 'Silo · App'
   }, [])
 
   const addWallets = useCallback((incoming: Wallet[]) => {
@@ -90,6 +90,7 @@ export default function AppPage() {
       const client = createWalletClient({ account, chain: atlantic, transport: http(rpcUrl()) })
       const hash = await client.sendTransaction({ account, to: active.address, value: parseEther('0.001') })
       await reader.waitForTransactionReceipt({ hash, timeout: 90_000 })
+      state.log({ label: 'Activate once', outcome: 'info', hash, detail: `0.001 PHRS from ${funder?.label}, an ordinary transfer: the only time this address needs gas` })
       await state.refresh()
     } finally {
       setActivating(false)
@@ -106,8 +107,6 @@ export default function AppPage() {
               <FiArrowLeft size={15} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
             </Link>
             <Link to="/" aria-label="Silo home"><Logo /></Link>
-            <span className="hidden h-5 w-px bg-white/[.12] sm:block" />
-            <span className="hidden text-[14.5px] font-[520] text-[#a9a9b1] sm:block">Console</span>
           </div>
           <div className="flex items-center gap-3">
             <WalletMenu wallets={wallets} active={active} onSelect={setActiveId} onLoad={() => setLoadOpen(true)}

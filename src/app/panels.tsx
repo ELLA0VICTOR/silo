@@ -341,11 +341,11 @@ export function FallbackDialog({ state }: { state: ConsoleState }) {
             Paying yourself costs about <span className="font-mono">{phrs(fallback.cost)}</span> PHRS. You have <span className="font-mono">{phrs(phrsBalance)}</span>.{!canAfford && ' Not enough PHRS for this.'}
           </p>
         )}
-        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+        <div className="mt-6 flex flex-wrap justify-end gap-2 sm:flex-nowrap">
           <button onClick={fallbackActions.cancel} className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/[.14] px-4 py-2.5 text-[14px] font-[620] text-mute hover:text-paper"><FiX size={14} /> Cancel</button>
           {fallback.cost === undefined
             ? <button onClick={() => void fallbackActions.quote()} className="rounded-[12px] border border-white/[.14] px-4 py-2.5 text-[14px] font-[620] text-paper hover:border-white/30">Pay this one myself…</button>
-            : <button disabled={!canAfford} onClick={() => void fallbackActions.selfPay()} className="rounded-[12px] border border-warn/40 px-4 py-2.5 text-[14px] font-[620] text-warn disabled:opacity-40">Confirm and pay {phrs(fallback.cost)} PHRS</button>}
+            : <button disabled={!canAfford} onClick={() => void fallbackActions.selfPay()} className="rounded-[12px] border border-warn/40 px-4 py-2.5 text-[14px] font-[620] whitespace-nowrap text-warn disabled:opacity-40">Confirm · pay {phrs(fallback.cost, 4)} PHRS</button>}
           <button onClick={fallbackActions.wait} className="rounded-[12px] bg-white px-4 py-2.5 text-[14px] font-[620] text-[#09090b]">Wait for reset</button>
         </div>
       </div>

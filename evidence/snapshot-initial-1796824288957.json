@@ -1,0 +1,121 @@
+{
+  "label": "initial",
+  "takenAt": "2026-12-09T13:51:22.864Z",
+  "chainId": 688689,
+  "block": {
+    "number": "34255346",
+    "timestamp": 1796824250,
+    "baseFeePerGas": "1000000000"
+  },
+  "sponsors": {
+    "faucet": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+    "targeted": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66"
+  },
+  "accounts": [
+    {
+      "name": "Account A",
+      "address": "0xF072a522eD64508166447daC8968B04472D3Ee18",
+      "activated": true,
+      "nonce": 1,
+      "phrsWei": "19979000000000000",
+      "codeLength": 0,
+      "faucetSponsorAllowanceWei": "10000000000000000",
+      "targetedSponsor": {
+        "sponsoredTarget": "0x0000000000000000000000000000000000000000",
+        "probes": [
+          {
+            "selector": "0x3a4c651f",
+            "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+          },
+          {
+            "selector": "0x89a005be",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xcc17faa0",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xccaeb30b",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xe80a1b3f",
+            "reverted": "RPC Request failed."
+          }
+        ]
+      },
+      "testUsd": "0"
+    },
+    {
+      "name": "Account B",
+      "address": "0x5d571B6A87db09868C785908280EE801D6800e29",
+      "activated": true,
+      "nonce": 1,
+      "phrsWei": "19979000000000000",
+      "codeLength": 0,
+      "faucetSponsorAllowanceWei": "10000000000000000",
+      "targetedSponsor": {
+        "sponsoredTarget": "0x0000000000000000000000000000000000000000",
+        "probes": [
+          {
+            "selector": "0x3a4c651f",
+            "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+          },
+          {
+            "selector": "0x89a005be",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xcc17faa0",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xccaeb30b",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xe80a1b3f",
+            "reverted": "RPC Request failed."
+          }
+        ]
+      },
+      "testUsd": "0"
+    },
+    {
+      "name": "Account C",
+      "address": "0x68FBd9aE4623Efa8977e7875831b9f8b9d0D7BE6",
+      "activated": true,
+      "nonce": 1,
+      "phrsWei": "19979000000000000",
+      "codeLength": 0,
+      "faucetSponsorAllowanceWei": "10000000000000000",
+      "targetedSponsor": {
+        "sponsoredTarget": "0x0000000000000000000000000000000000000000",
+        "probes": [
+          {
+            "selector": "0x3a4c651f",
+            "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+          },
+          {
+            "selector": "0x89a005be",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xcc17faa0",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xccaeb30b",
+            "reverted": "RPC Request failed."
+          },
+          {
+            "selector": "0xe80a1b3f",
+            "reverted": "RPC Request failed."
+          }
+        ]
+      },
+      "testUsd": "0"
+    }
+  ]
+}

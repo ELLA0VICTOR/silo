@@ -18,7 +18,8 @@
     "deploy": "tsx --env-file=.env scripts/deploy.ts",
     "abi": "tsx scripts/gen-abi.ts",
     "day1": "tsx --env-file=.env scripts/day1.ts",
-    "contracts:setup": "cd contracts && forge install foundry-rs/forge-std@v1.10.0 --no-git"
+    "contracts:setup": "cd contracts && forge install foundry-rs/forge-std@v1.10.0 --no-git",
+    "snapshot": "tsx scripts/snapshot.ts"
   },
   "dependencies": {
     "@fontsource-variable/geom": "^5.3.1",

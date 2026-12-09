@@ -33,7 +33,9 @@ export function useConsole(wallet: Wallet | null) {
   const [fallback, setFallback] = useState<Fallback | null>(null)
   const [autopilot, setAutopilot] = useState(false)
   const [demoGas, setDemoGas] = useState(false)
-  const [startPhrs, setStartPhrs] = useState<bigint | null>(null)
+  const [paidWei, setPaidWei] = useState(0n)
+  const walletRef = useRef(wallet)
+  walletRef.current = wallet
   const inFlight = useRef(false)
   const skip = useRef(new Set<string>())
   const nextId = useRef(1)
@@ -45,6 +47,7 @@ export function useConsole(wallet: Wallet | null) {
   const refresh = useCallback(async () => {
     if (!wallet) return
     const address = wallet.address
+    const requested = wallet
     try {
       const [act, bal, closeout, period, seconds] = await Promise.all([
         activation(client, address),
@@ -53,11 +56,12 @@ export function useConsole(wallet: Wallet | null) {
         client.readContract({ address: CONTRACTS.faucetSponsor, abi: periodAbi, functionName: 'currentPeriod' }).catch(() => null),
         client.readContract({ address: CONTRACTS.faucetSponsor, abi: periodAbi, functionName: 'periodSeconds' }).catch(() => null),
       ])
+      // A refresh for a wallet the user has since switched away from must not land on the new one.
+      if (walletRef.current !== requested) return
       setSnapshot({
         activation: act, balances: bal, jobs: closeout.jobs, agentId: closeout.agentId, now: closeout.now,
         resetAt: period !== null && seconds ? Number((period + 1n) * seconds) : null,
       })
-      setStartPhrs((start) => start ?? bal.phrs)
       setError(null)
     } catch (e) {
       setError(e instanceof Error ? e.message.split('\n')[0] : String(e))
@@ -72,7 +76,7 @@ export function useConsole(wallet: Wallet | null) {
     setActivity([])
     setFallback(null)
     setAutopilot(false)
-    setStartPhrs(null)
+    setPaidWei(0n)
     skip.current.clear()
     if (!wallet) return
     setLoading(true)
@@ -111,11 +115,13 @@ export function useConsole(wallet: Wallet | null) {
         }
         return false
       }
-      const paidBy = result.attribution.class === 'SPONSORED_SUCCESS' || result.attribution.class === 'SPONSORED_APP_REVERT' ? 'Sponsor paid' : result.attribution.class
+      const sponsorPaid = result.attribution.class === 'SPONSORED_SUCCESS' || result.attribution.class === 'SPONSORED_APP_REVERT'
+      if (!sponsorPaid && result.attribution.senderPaidGasWei) setPaidWei((sum) => sum + result.attribution.senderPaidGasWei!)
+      const signedGas = demoGas ? DEMO_GAS_LIMIT : result.report.recommendedGasLimit
       log({
         label, jobId, hash: result.hash,
-        outcome: result.status === 'success' ? 'sponsored' : 'reverted',
-        detail: `${paidBy} · ${result.report.recommendedGasLimit ?? ''} gas limit`,
+        outcome: result.status === 'success' && sponsorPaid ? 'sponsored' : 'reverted',
+        detail: `${sponsorPaid ? 'Sponsor paid' : result.attribution.class} · ${signedGas?.toLocaleString() ?? ''} gas limit${demoGas ? ' (demo)' : ''}`,
       })
       return result.status === 'success'
     } catch (e) {
@@ -199,7 +205,8 @@ export function useConsole(wallet: Wallet | null) {
       try {
         setBusy({ label: current.label, stage: 'preflight', jobId: current.jobId })
         const result = await sendSelfPaid(client, account, current.call, { onStage: (stage) => setBusy({ label: current.label, stage, jobId: current.jobId }) })
-        log({ label: current.label, jobId: current.jobId, hash: result.hash, outcome: result.status === 'success' ? 'self-paid' : 'reverted', detail: `You paid with consent · ${result.attribution.summary.split(':')[0]}` })
+        if (result.attribution.feeWei) setPaidWei((sum) => sum + result.attribution.feeWei!)
+        log({ label: current.label, jobId: current.jobId, hash: result.hash, outcome: result.status === 'success' ? 'self-paid' : 'reverted', detail: `You paid with consent · ${result.attribution.feeWei?.toLocaleString() ?? '?'} wei` })
       } catch (e) {
         log({ label: current.label, jobId: current.jobId, outcome: 'error', detail: e instanceof Error ? e.message.split('\n')[0] : String(e) })
       } finally {
@@ -222,14 +229,14 @@ export function useConsole(wallet: Wallet | null) {
       ratedCount: jobs.filter((job) => job.state === 'rated').length,
       needsAction: jobs.filter((job) => job.state === 'expired' || job.state === 'delivered'),
       closed: jobs.filter((job) => job.state === 'reclaimed' || job.state === 'rated'),
-      gasSpent: startPhrs !== null && snapshot.balances ? startPhrs - snapshot.balances.phrs : 0n,
+      gasSpent: paidWei,
       next: planNext(jobs, skip.current),
     }
-  }, [snapshot, activity, startPhrs])
+  }, [snapshot, activity, paidWei])
 
   return {
     snapshot, loading, error, busy, activity, fallback, autopilot, demoGas, stats, readOnly: !wallet?.account,
-    setAutopilot, setDemoGas, refresh, reclaim, rate, deliver, openDemoJobs, fallbackActions,
+    setAutopilot, setDemoGas, refresh, reclaim, rate, deliver, openDemoJobs, fallbackActions, log,
   }
 }
 
