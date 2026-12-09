@@ -30,8 +30,10 @@ const RICH = numberToHex(10n ** 24n)
 
 // Calldata gas for payer_data, which the spec charges at ordinary calldata byte rates.
 export function payerDataGas(payerData: Hex = '0x'): bigint {
-  const bytes = Buffer.from(payerData.slice(2), 'hex')
-  return BigInt(bytes.reduce((sum, byte) => sum + (byte === 0 ? 4 : 16), 0))
+  // Browser-safe: count zero and non-zero bytes straight from the hex string.
+  let gas = 0
+  for (let i = 2; i + 1 < payerData.length; i += 2) gas += payerData.slice(i, i + 2) === '00' ? 4 : 16
+  return BigInt(gas)
 }
 
 async function optional<T>(read: () => Promise<T>): Promise<T | null> {

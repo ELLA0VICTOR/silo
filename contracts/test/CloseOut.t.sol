@@ -137,6 +137,19 @@ contract CloseOutTest is Test {
         vm.stopPrank();
     }
 
+    function test_anyoneCanOpenWithPayerSignatureButOnlyPayerOrAdminDelivers() public {
+        AuthCaptureEscrow.PaymentInfo memory info = _info(2e6, 60, 9);
+        bytes memory sig = _sign(info);
+        vm.prank(address(0xCAFE)); // a stranger relays the buyer's own authorization
+        uint256 jobId = seller.openJob(info, 2e6, sig, "relayed");
+        vm.prank(address(0xCAFE));
+        vm.expectRevert(DemoSeller.NotPayerOrAdmin.selector);
+        seller.deliver(jobId, keccak256("x"));
+        vm.prank(buyer);
+        seller.deliver(jobId, keccak256("x"));
+        assertEq(usd.balanceOf(address(seller)), 2e6);
+    }
+
     function test_jobsAreEnumerableByPayer() public {
         _open(1e6, 60, 4);
         _open(2e6, 120, 5);

@@ -15,8 +15,9 @@ interface IIdentityRegistry {
 ///         so buyers can rate it. The `online` switch simulates a seller that disappears: while offline it can
 ///         neither deliver (capture) nor release (void) holds, which leaves the buyer's funds locked until the
 ///         buyer reclaims them after authorizationExpiry. Silo's agent closes out exactly those jobs.
-/// @dev Only the fixture admin can open and deliver jobs. Jobs are indexed by payer so a client can enumerate them
-///      with free reads.
+/// @dev Permissionless so anyone can reproduce the demo from a fresh account: a job can only be opened with the payer's
+///      own EIP-3009 authorization, so nobody can escrow someone else's funds. "Deliver" simulates the seller doing
+///      the work and may be triggered by the job's payer or the fixture admin. Jobs are indexed by payer for free reads.
 contract DemoSeller {
     using SafeERC20 for IERC20;
 
@@ -42,6 +43,7 @@ contract DemoSeller {
     event OnlineChanged(bool online);
 
     error NotAdmin();
+    error NotPayerOrAdmin();
     error SellerOffline();
     error WrongOperatorOrReceiver();
     error AlreadyDelivered();
@@ -71,7 +73,7 @@ contract DemoSeller {
         uint256 amount,
         bytes calldata collectorData,
         string calldata description
-    ) external onlyAdmin whenOnline returns (uint256 jobId) {
+    ) external whenOnline returns (uint256 jobId) {
         if (info.operator != address(this) || info.receiver != address(this)) revert WrongOperatorOrReceiver();
         escrow.authorize(info, amount, tokenCollector, collectorData);
         jobId = _jobs.length;
@@ -80,9 +82,10 @@ contract DemoSeller {
         emit JobOpened(jobId, info.payer, escrow.getHash(info), amount, description);
     }
 
-    /// @notice Deliver the job's result and capture the escrowed payment.
-    function deliver(uint256 jobId, bytes32 resultHash) external onlyAdmin whenOnline {
+    /// @notice Simulate the seller delivering the job: capture the escrowed payment.
+    function deliver(uint256 jobId, bytes32 resultHash) external whenOnline {
         Job storage job = _jobs[jobId];
+        if (msg.sender != job.info.payer && msg.sender != admin) revert NotPayerOrAdmin();
         if (job.delivered) revert AlreadyDelivered();
         job.delivered = true;
         job.resultHash = resultHash;

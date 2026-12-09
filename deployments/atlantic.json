@@ -60,11 +60,17 @@
       "gasUsed": "47431",
       "block": "34244389"
     },
-    "DemoSeller": {
+    "DemoSellerV1": {
       "hash": "0x9da84b6a059710cdc43a2347c906032fd9943fc5f5e105a1ee6839454214f843",
       "gasUsed": "1344686",
       "block": "34244394",
       "address": "0xa8e8f501ec08b28a65de1f3cd0b935399f0c395c"
+    },
+    "DemoSeller": {
+      "hash": "0x98b1998747f04b6d583c663767fed48e470f88f0a701bf07a0d74e12caeda89a",
+      "gasUsed": "1328246",
+      "block": "34252979",
+      "address": "0x7bb8b52a1f942d0a83ac813e1d58ca8fa4df14ec"
     }
   }
 }

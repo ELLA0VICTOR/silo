@@ -18,11 +18,22 @@ export const atlantic = defineChain({
   nativeCurrency: { name: 'PHRS', symbol: 'PHRS', decimals: 18 },
   rpcUrls: { default: { http: [DEFAULT_RPC] } },
   blockExplorers: { default: { name: 'PharosScan', url: EXPLORER } },
+  contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } },
 })
 
-export function createAtlanticClient(rpcUrl = process.env.PHAROS_RPC || DEFAULT_RPC): PublicClient {
-  return createPublicClient({ chain: atlantic, transport: http(rpcUrl, { retryCount: 3 }) }) as PublicClient
+// Works in Node (reads PHAROS_RPC) and in the browser (no process object).
+const envRpc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PHAROS_RPC
+
+/** Reads are folded into Multicall3 and JSON-RPC batches, which keeps polling under the public RPC's rate limit. */
+export function createAtlanticClient(rpcUrl = envRpc || DEFAULT_RPC): PublicClient {
+  return createPublicClient({
+    chain: atlantic,
+    batch: { multicall: { wait: 30 } },
+    transport: http(rpcUrl, { retryCount: 3, batch: { wait: 30 } }),
+  }) as PublicClient
 }
+
+export const rpcUrl = () => envRpc || DEFAULT_RPC
 
 export async function rpc<T = unknown>(client: PublicClient, method: string, params: unknown[]): Promise<T> {
   const request = client.request as unknown as (args: { method: string; params: unknown[] }) => Promise<T>

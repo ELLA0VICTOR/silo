@@ -38,3 +38,9 @@ CLAUDE.md
 
 # Local tooling
 .claude/
+
+# Wallet packs and any other env-style key files, whatever their name
+*.env
+*.env.*
+!.env.example
+pack/
