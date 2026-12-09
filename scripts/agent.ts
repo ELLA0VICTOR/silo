@@ -18,7 +18,8 @@ import { createAtlanticClient, txUrl } from '../core/chain.ts'
 import { activation, balances, calls, loadCloseout, lockedAmount, planNext, type CloseoutJob } from '../core/closeout.ts'
 import { sellerPayment, signPaymentAuthorization } from '../core/jobs.ts'
 import { toJson } from '../core/json.ts'
-import { estimateSelfPayCost, sendSelfPaid, sendSponsored, type SponsoredCall } from '../core/send.ts'
+import { sponsorName } from '../core/sponsors.ts'
+import { estimateSelfPayCost, QUOTA_CODES, sendSelfPaid, sendSponsored, type SponsoredCall } from '../core/send.ts'
 
 // ---------- options ----------
 const argv = process.argv.slice(2)
@@ -36,7 +37,6 @@ const INTERVAL = Number(option('interval', '15')) * 1000
 const ON_EXHAUSTED = option('on-exhausted', 'stop') as 'stop' | 'wait' | 'self-pay'
 const MAX_SELF_PAY = parseEther(option('max-self-pay', '0'))
 const SCORE = Math.max(0, Math.min(100, Number(option('score', '90'))))
-const QUOTA_CODES = new Set(['SPONSOR_WILL_REJECT', 'OVER_ALLOWANCE', 'SPONSOR_CALL_FAILED'])
 
 if (flag('help')) {
   console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'))
@@ -73,7 +73,7 @@ async function write(label: string, call: SponsoredCall): Promise<'ok' | 'skippe
     const result = await sendSponsored(client, account, call)
     if (result.sent) {
       const sponsorPaid = result.attribution.class === 'SPONSORED_SUCCESS'
-      emit(sponsorPaid ? 'sponsored' : 'charged', `${label}: ${result.attribution.summary}`, { hash: result.hash, explorer: txUrl(result.hash), gasLimit: result.report.recommendedGasLimit })
+      emit(sponsorPaid ? 'sponsored' : 'charged', `${label}: ${result.attribution.summary}`, { hash: result.hash, explorer: txUrl(result.hash), gasLimit: result.report.recommendedGasLimit, sponsor: sponsorName(result.report.sponsor) })
       return result.status === 'success' ? 'ok' : 'skipped'
     }
     const blocking = result.report.checks.filter((check) => check.severity === 'BLOCK')
@@ -82,7 +82,8 @@ async function write(label: string, call: SponsoredCall): Promise<'ok' | 'skippe
       return 'skipped'
     }
     // Sponsorship would be refused. A refused sponsorship can still be included and charge the sender, so stop here.
-    emit('exhausted', `${label}: sponsor allowance exhausted, nothing broadcast`, { locked: formatUnits(lockedAmount((await loadCloseout(client, account.address)).jobs), 6) })
+    const limitHit = blocking.some((check) => check.code === 'WALLET_LIMIT')
+    emit('exhausted', `${label}: ${limitHit ? "Silo's daily write limit for this wallet reached" : 'sponsor allowance exhausted'}, nothing broadcast`, { locked: formatUnits(lockedAmount((await loadCloseout(client, account.address)).jobs), 6) })
     if (ON_EXHAUSTED === 'stop') return 'exhausted'
     if (ON_EXHAUSTED === 'self-pay') {
       const cost = await estimateSelfPayCost(client, account.address, call)

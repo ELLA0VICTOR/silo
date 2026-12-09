@@ -5,6 +5,11 @@ import { atlantic, ATLANTIC_CHAIN_ID, CONTRACTS, rpc, rpcUrl } from './chain.ts'
 import { attribute, type Attribution } from './attribute.ts'
 import { preflight, type PreflightReport } from './preflight.ts'
 import { signSponsored, sponsorAbi, type SponsoredTx } from './sponsored.ts'
+import { walletUsage, WRITES_PER_DAY } from './limits.ts'
+import { chooseSponsor } from './sponsors.ts'
+
+/** Block codes that mean "sponsorship is unavailable right now" (offer Wait / Self-pay / Cancel), not "this write is broken". */
+export const QUOTA_CODES = new Set(['SPONSOR_WILL_REJECT', 'OVER_ALLOWANCE', 'SPONSOR_CALL_FAILED', 'WALLET_LIMIT'])
 
 export interface SponsoredCall { to: Address; data: Hex; value?: bigint }
 
@@ -20,6 +25,8 @@ export interface SendOptions {
    * the chain's real behaviour is recorded. The prediction is still returned for comparison. Never used by the app.
    */
   force?: boolean
+  /** Silo's per-wallet cap on sponsored writes in a rolling 24 hours (core/limits.ts). Not applied in evidence mode. */
+  writesPerDay?: number
 }
 
 const FORCED_GAS = 200_000n
@@ -83,8 +90,30 @@ export async function sendSponsored(client: PublicClient, account: LocalAccount,
   // capped at what the remaining allowance can cover, so a nearly spent allowance is not refused before the real,
   // smaller limit is known.
   options.onStage?.('preflight')
-  const { gas: sizedAt, allowanceBound } = await probeGas(client, account.address, options)
-  const probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
+  // No sponsor given: TargetedSponsor if Pharos allowlists the target, otherwise FaucetSponsor (core/sponsors.ts).
+  const autoSponsor = !options.sponsor
+  if (autoSponsor) options = { ...options, sponsor: await chooseSponsor(client, call.to) }
+  let { gas: sizedAt, allowanceBound } = await probeGas(client, account.address, options)
+  let probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
+  // An allowlisted target whose sponsor still would not pay this write: fall back to FaucetSponsor rather than stop.
+  if (autoSponsor && options.sponsor === CONTRACTS.targetedSponsor && probe.prediction.faithful.willPay !== true) {
+    options = { ...options, sponsor: CONTRACTS.faucetSponsor }
+    ;({ gas: sizedAt, allowanceBound } = await probeGas(client, account.address, options))
+    probe = await preflight(client, await buildSponsoredTx(client, account.address, call, options, sizedAt), account.address)
+  }
+  // Silo's own per-wallet limit, checked before anything is signed.
+  if (!options.force) {
+    const usage = await walletUsage(client, account.address, options.writesPerDay ?? WRITES_PER_DAY)
+    if (usage.remaining === 0) {
+      probe.checks.push({
+        code: 'WALLET_LIMIT', severity: 'BLOCK',
+        message: `This wallet has sent ${usage.used} writes in the last 24 hours, Silo's limit is ${usage.limit}. Wait, or pay this one yourself.`,
+        details: { used: String(usage.used), limit: String(usage.limit), sinceBlock: usage.sinceBlock.toString() },
+      })
+      probe.verdict = 'BLOCK'
+      return { sent: false, reason: 'PREFLIGHT_BLOCKED', report: probe }
+    }
+  }
   // The call itself is fine but needs more gas than the remaining allowance pays for: that is quota exhaustion,
   // not a broken call, so report it as the sponsor refusing (the caller's fallback policy decides what happens).
   if (!options.force && !options.gasLimit && probe.recommendedGasLimit !== null && probe.recommendedGasLimit > sizedAt && allowanceBound) {

@@ -28,7 +28,7 @@ function PanelHead({ kicker, title, right }: { kicker: string; title: string; ri
 /* ---------- Summary ---------- */
 
 export function SummaryCard({ wallet, state, onActivate, canActivate, activateFromOwner = false }: { wallet: Wallet; state: ConsoleState; onActivate: () => void; canActivate: boolean; activateFromOwner?: boolean }) {
-  const { activation, balances, resetAt, now } = state.snapshot
+  const { activation, balances, resetAt, now, usage } = state.snapshot
   const { stats } = state
   const [copied, setCopied] = useState(false)
   const remaining = balances ? Number(balances.allowance) / Number(balances.allowanceCap) : 0
@@ -72,6 +72,7 @@ export function SummaryCard({ wallet, state, onActivate, canActivate, activateFr
         </div>
         <span className="font-mono text-[12px] text-mute">{balances ? `${phrs(balances.allowance, 4)} / 0.01 PHRS` : '…'}</span>
         <span className="text-[12px] text-dim">≈ {writesLeft} writes left{resetAt && now ? ` · resets in ${countdown(resetAt - now)}` : ''}</span>
+        {usage && <span className="text-[12px] text-dim" title="Silo's own cap per wallet, counted on-chain over the last 24 hours">· Silo limit <span className="font-mono text-mute">{usage.used}/{usage.limit}</span> writes today</span>}
       </div>
       {activation && !activation.exists && !state.readOnly && (
         <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/[.07] bg-warn/[0.04] px-4 py-4 sm:px-6">
@@ -336,10 +337,11 @@ export function FallbackDialog({ state }: { state: ConsoleState }) {
         <div className="flex items-start gap-3.5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-warn/10 text-warn"><FiAlertTriangle /></span>
           <div>
-            <h2 id="fallback-title" className="text-[18px] font-[620] text-paper">Sponsorship would be refused</h2>
+            <h2 id="fallback-title" className="text-[18px] font-[620] text-paper">{fallback.kind === 'limit' ? 'Daily write limit reached' : 'Sponsorship would be refused'}</h2>
             <p className="mt-1 text-[14px] leading-relaxed text-mute">
-              Today's sponsor allowance for this wallet is used up, so <span className="text-paper">{fallback.label.toLowerCase()}</span> was not sent.
-              A refused sponsorship can still land on Pharos and charge you, which is why Silo stops here.
+              {fallback.kind === 'limit'
+                ? <>This wallet has used Silo's {snapshot.usage?.limit ?? ''} sponsored writes for the last 24 hours, so <span className="text-paper">{fallback.label.toLowerCase()}</span> was not sent. The limit keeps one wallet from using up the shared sponsor.</>
+                : <>Today's sponsor allowance for this wallet is used up, so <span className="text-paper">{fallback.label.toLowerCase()}</span> was not sent. A refused sponsorship can still land on Pharos and charge you, which is why Silo stops here.</>}
             </p>
           </div>
         </div>
@@ -349,8 +351,8 @@ export function FallbackDialog({ state }: { state: ConsoleState }) {
             <p className="mt-1 font-mono text-[18px] text-paper">{usd(stats.locked)} tUSD</p>
           </div>
           <div className="rounded-[14px] border border-white/[.07] p-3.5">
-            <p className="text-[11px] font-[680] tracking-[0.08em] text-dim uppercase">Allowance resets</p>
-            <p className="mt-1 font-mono text-[18px] text-paper">{snapshot.resetAt && snapshot.now ? `in ${countdown(snapshot.resetAt - snapshot.now)}` : 'daily'}</p>
+            <p className="text-[11px] font-[680] tracking-[0.08em] text-dim uppercase">{fallback.kind === 'limit' ? 'Writes, last 24h' : 'Allowance resets'}</p>
+            <p className="mt-1 font-mono text-[18px] text-paper">{fallback.kind === 'limit' ? `${snapshot.usage?.used ?? '…'} / ${snapshot.usage?.limit ?? '…'}` : snapshot.resetAt && snapshot.now ? `in ${countdown(snapshot.resetAt - snapshot.now)}` : 'daily'}</p>
           </div>
         </div>
         {fallback.cost !== undefined && (

@@ -6,7 +6,9 @@ import { parseAbi, type Hash } from 'viem'
 import { CONTRACTS, createAtlanticClient } from '../../core/chain.ts'
 import { activation, balances, calls, loadCloseout, lockedAmount, planNext, type Activation, type Balances, type CloseoutJob } from '../../core/closeout.ts'
 import { sellerPayment, signPaymentAuthorization } from '../../core/jobs.ts'
-import { estimateSelfPayCost, sendSelfPaid, sendSponsored, type SendStage, type SponsoredCall } from '../../core/send.ts'
+import { estimateSelfPayCost, QUOTA_CODES, sendSelfPaid, sendSponsored, type SendStage, type SponsoredCall } from '../../core/send.ts'
+import { walletUsage, type WalletUsage } from '../../core/limits.ts'
+import { sponsorName } from '../../core/sponsors.ts'
 import type { Wallet } from './wallets.ts'
 
 const client = createAtlanticClient()
@@ -14,15 +16,15 @@ const periodAbi = parseAbi(['function currentPeriod() view returns (uint256)', '
 
 /** A deliberately oversized gas limit that drains the daily allowance in a few writes, for demonstrating item 4. */
 export const DEMO_GAS_LIMIT = 1_500_000n
-const QUOTA_CODES = new Set(['SPONSOR_WILL_REJECT', 'OVER_ALLOWANCE', 'SPONSOR_CALL_FAILED'])
 
 export type Outcome = 'sponsored' | 'self-paid' | 'not-sent' | 'reverted' | 'cancelled' | 'error' | 'info'
 export interface Entry { id: number; at: number; label: string; outcome: Outcome; hash?: Hash; detail?: string; jobId?: string }
 export interface Busy { label: string; stage: SendStage; jobId?: string }
-export interface Fallback { label: string; call: SponsoredCall; jobId?: string; reasons: string[]; cost?: bigint }
-export interface Snapshot { activation: Activation | null; balances: Balances | null; jobs: CloseoutJob[]; agentId: bigint; now: number; resetAt: number | null }
+/** allowance: the sponsor's own quota would refuse. limit: Silo's per-wallet daily write limit is reached. */
+export interface Fallback { label: string; call: SponsoredCall; jobId?: string; reasons: string[]; cost?: bigint; kind: 'allowance' | 'limit' }
+export interface Snapshot { activation: Activation | null; balances: Balances | null; jobs: CloseoutJob[]; agentId: bigint; now: number; resetAt: number | null; usage: WalletUsage | null }
 
-const empty: Snapshot = { activation: null, balances: null, jobs: [], agentId: 0n, now: 0, resetAt: null }
+const empty: Snapshot = { activation: null, balances: null, jobs: [], agentId: 0n, now: 0, resetAt: null, usage: null }
 
 export function useConsole(wallet: Wallet | null) {
   const [snapshot, setSnapshot] = useState<Snapshot>(empty)
@@ -49,18 +51,20 @@ export function useConsole(wallet: Wallet | null) {
     const address = wallet.address
     const requested = wallet
     try {
-      const [act, bal, closeout, period, seconds] = await Promise.all([
+      const [act, bal, closeout, period, seconds, usage] = await Promise.all([
         activation(client, address),
         balances(client, address),
         loadCloseout(client, address),
         client.readContract({ address: CONTRACTS.faucetSponsor, abi: periodAbi, functionName: 'currentPeriod' }).catch(() => null),
         client.readContract({ address: CONTRACTS.faucetSponsor, abi: periodAbi, functionName: 'periodSeconds' }).catch(() => null),
+        walletUsage(client, address).catch(() => null),
       ])
       // A refresh for a wallet the user has since switched away from must not land on the new one.
       if (walletRef.current !== requested) return
       setSnapshot({
         activation: act, balances: bal, jobs: closeout.jobs, agentId: closeout.agentId, now: closeout.now,
         resetAt: period !== null && seconds ? Number((period + 1n) * seconds) : null,
+        usage,
       })
       setError(null)
     } catch (e) {
@@ -107,8 +111,9 @@ export function useConsole(wallet: Wallet | null) {
         const reasons = blocking.map((check) => check.message)
         if (blocking.some((check) => QUOTA_CODES.has(check.code))) {
           setAutopilot(false)
-          setFallback({ label, call, jobId, reasons })
-          log({ label, outcome: 'not-sent', jobId, detail: 'Sponsor would refuse: allowance exhausted. Nothing was broadcast.' })
+          const kind = blocking.some((check) => check.code === 'WALLET_LIMIT') ? 'limit' : 'allowance'
+          setFallback({ label, call, jobId, reasons, kind })
+          log({ label, outcome: 'not-sent', jobId, detail: kind === 'limit' ? "Silo's daily write limit for this wallet is reached. Nothing was broadcast." : 'Sponsor would refuse: allowance exhausted. Nothing was broadcast.' })
         } else {
           if (jobId) skip.current.add(jobId)
           log({ label, outcome: 'not-sent', jobId, detail: reasons[0] ?? 'Blocked by preflight' })
@@ -121,7 +126,7 @@ export function useConsole(wallet: Wallet | null) {
       log({
         label, jobId, hash: result.hash,
         outcome: result.status === 'success' && sponsorPaid ? 'sponsored' : 'reverted',
-        detail: `${sponsorPaid ? 'Sponsor paid' : result.attribution.class} · ${signedGas?.toLocaleString() ?? ''} gas limit${demoGas ? ' (demo)' : ''}`,
+        detail: `${sponsorPaid ? (sponsorName(result.report.sponsor) === 'TargetedSponsor' ? 'Pharos TargetedSponsor paid' : 'FaucetSponsor paid') : result.attribution.class} · ${signedGas?.toLocaleString() ?? ''} gas limit${demoGas ? ' (demo)' : ''}`,
       })
       return result.status === 'success'
     } catch (e) {

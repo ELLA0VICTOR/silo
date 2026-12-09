@@ -10,7 +10,7 @@ export type CheckCode =
   | 'MAX_FEE_BELOW_BASE_FEE' | 'SPONSOR_WILL_PAY' | 'SPONSOR_WILL_REJECT' | 'SPONSOR_CALL_FAILED' | 'NAIVE_FALSE_APPROVAL'
   | 'OVER_ALLOWANCE' | 'WITHIN_ALLOWANCE' | 'BODY_OK' | 'BODY_WILL_REVERT'
   | 'GAS_TOO_LOW' | 'GAS_TIGHT' | 'GAS_OVERSIZED' | 'GAS_SIZE_OK'
-  | 'POLICY_APPROVED' | 'POLICY_DECLINED'
+  | 'POLICY_APPROVED' | 'POLICY_DECLINED' | 'WALLET_LIMIT'
 
 export interface Check { code: CheckCode; severity: Severity; message: string; details?: Record<string, string> }
 
