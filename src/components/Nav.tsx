@@ -30,7 +30,7 @@ export function Nav() {
         </div>
         <div className="flex items-center gap-6">
           <a href={REPO_URL} target="_blank" rel="noreferrer" className="hidden text-[14.5px] font-[520] text-[#a9a9b1] transition-colors hover:text-white sm:block">GitHub</a>
-          <Link to="/app" className="rounded-[13px] bg-white px-[17px] py-[10px] text-[14.5px] font-[620] text-[#09090b] shadow-[0_0_30px_rgba(255,255,255,0.12)] transition-transform duration-300 hover:-translate-y-0.5">
+          <Link to="/app" className="inline-flex min-h-10 items-center rounded-[11px] bg-white px-3.5 py-2 text-sm font-[620] text-[#09090b] shadow-[0_0_24px_rgba(255,255,255,0.10)] transition-transform duration-300 hover:-translate-y-0.5">
             Launch app
           </Link>
         </div>

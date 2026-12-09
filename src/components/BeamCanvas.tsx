@@ -1,23 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 /**
- * Hero light beam drawn on canvas.
- * - Light: a crisp-edged wedge from a narrow source just off the left edge, with brighter inner rays near the
- *   source and a soft glow where it enters. Geometry is authored in a 1400x780 space and cover-scaled.
- * - Flow: particles stream out of the source along the beam, fade in, drift toward the headline and fade out
- *   before they reach the far side, then respawn at the source.
- * - Sky: sparse, crisp background stars that drift very slowly.
- * Reduced motion draws one still frame.
+ * The straight-sided beam opens from the left and fits the hero's visible text.
+ * The light is redrawn on resize. Only the star and particle layer animates.
  */
-const VIEW_W = 1400
-const VIEW_H = 780
-const APEX: [number, number] = [-120, 390]
-const OUTER: [number, number][] = [[-120, 366], [1500, 111], [1500, 660], [-120, 412]]
-const RAYS: { points: [number, number][]; alpha: number; blur: number }[] = [
-  { points: [[-120, 376], [1500, 209], [1500, 571], [-120, 404]], alpha: 0.65, blur: 7 },
-  { points: [[-120, 384], [1500, 291], [1500, 489], [-120, 396]], alpha: 0.5, blur: 4 },
-]
-
 type Star = { x: number; y: number; r: number; a: number; vx: number; vy: number; phase: number; tw: number }
 type Mote = { x: number; y: number; vx: number; vy: number; r: number; a: number; travelled: number; life: number }
 
@@ -26,45 +12,49 @@ function seeded(seed: number) {
   return () => ((s = (s * 16807) % 2147483647) / 2147483647)
 }
 
-export function BeamCanvas() {
+export function BeamCanvas({ copyRef }: { copyRef: RefObject<HTMLDivElement | null> }) {
   const beamRef = useRef<HTMLCanvasElement>(null)
   const starRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const beam = beamRef.current
     const sky = starRef.current
-    if (!beam || !sky) return
+    const copy = copyRef.current
+    if (!beam || !sky || !copy) return
+    const ctx = beam.getContext('2d', { willReadFrequently: true })
+    const skyCtx = sky.getContext('2d')
+    if (!ctx || !skyCtx) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const rand = seeded(42)
     let frame = 0
     let stars: Star[] = []
     let motes: Mote[] = []
-    let map: (p: [number, number]) => readonly [number, number] = (p) => p
-    let scale = 1
+    let sourceX = 0
+    let sourceY = 0
+    let targetX = 0
+    let spread = 0
     let dpr = 1
 
     // Spawn a mote at the source, heading out at an angle inside the beam's spread.
     const spawn = (mote?: Mote, progress = 0): Mote => {
-      const [ax, ay] = map(APEX)
-      const [, topY] = map(OUTER[1])
-      const [rightX, bottomY] = map(OUTER[2])
-      const spread = Math.atan2((bottomY - topY) / 2, rightX - ax) * 0.82
+      const distance = targetX - sourceX
       const angle = (rand() * 2 - 1) * spread
-      const speed = (38 + rand() * 70) * dpr
-      const life = (0.38 + rand() * 0.4) * (rightX - ax)
+      const speed = (4 + rand() * 6) * dpr
+      const life = (0.48 + rand() * 0.4) * distance
       const m = mote ?? ({} as Mote)
       m.vx = Math.cos(angle) * speed
       m.vy = Math.sin(angle) * speed
       m.travelled = progress * life
-      m.x = ax + Math.cos(angle) * m.travelled + (rand() * 30 - 15) * scale
-      m.y = ay + Math.sin(angle) * m.travelled
-      m.r = (0.55 + rand() * 0.65) * dpr
-      m.a = 0.5 + rand() * 0.45
+      m.x = sourceX + Math.cos(angle) * m.travelled
+      m.y = sourceY + Math.sin(angle) * m.travelled + (rand() * 14 - 7) * dpr
+      m.r = (0.45 + rand() * 0.65) * dpr
+      m.a = 0.42 + rand() * 0.4
       m.life = life
       return m
     }
 
-    const drawLight = (cssW: number, cssH: number) => {
+    const drawLight = (bounds: DOMRect) => {
+      const { width: cssW, height: cssH } = bounds
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       for (const c of [beam, sky]) {
         c.width = Math.round(cssW * dpr)
@@ -72,63 +62,54 @@ export function BeamCanvas() {
       }
       const w = beam.width
       const h = beam.height
-      const ctx = beam.getContext('2d')!
-      scale = Math.max(w / VIEW_W, h / VIEW_H)
-      const offsetX = (w - VIEW_W * scale) / 2 - (cssW >= 768 ? w * 0.1 : 0)
-      const offsetY = (h - VIEW_H * scale) / 2
-      map = ([x, y]) => [offsetX + x * scale, offsetY + y * scale] as const
+      const edgeSlope = 0.22
+      let leftTop = Infinity
+      let leftBottom = -Infinity
+      let rightEdge = 0
 
-      const [x0] = map([-120, 0])
-      const [x1] = map([1500, 0])
-      const trace = (points: [number, number][]) => {
-        ctx.beginPath()
-        points.forEach((point, i) => {
-          const [x, y] = map(point)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        })
-        ctx.closePath()
+      for (const block of copy.querySelectorAll('h1, p')) {
+        // Ignore the temporary translation applied by the entrance animation.
+        const transform = block.parentElement ? getComputedStyle(block.parentElement).transform : 'none'
+        const rise = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+        const range = document.createRange()
+        while (walker.nextNode()) {
+          if (!walker.currentNode.textContent?.trim()) continue
+          range.selectNodeContents(walker.currentNode)
+          for (const rect of range.getClientRects()) {
+            const x = rect.left - bounds.left
+            leftTop = Math.min(leftTop, rect.top - bounds.top - rise + x * edgeSlope)
+            leftBottom = Math.max(leftBottom, rect.bottom - bounds.top - rise - x * edgeSlope)
+            rightEdge = Math.max(rightEdge, rect.right - bounds.left)
+          }
+        }
       }
-      ctx.clearRect(0, 0, w, h)
+      if (!Number.isFinite(leftTop) || !Number.isFinite(leftBottom)) return
+      const entryHalf = Math.max((leftBottom - leftTop) / 2 + 7, Math.min(cssW * 0.055, 104)) * dpr
+      const halfWidthAt = (x: number) => entryHalf + x * edgeSlope
+      sourceX = -Math.min(w * 0.19, entryHalf * 0.8 / edgeSlope)
+      sourceY = ((leftTop + leftBottom) / 2 + 2) * dpr
+      // Keep a faint tail behind the last glyph when a narrow layout uses more of the width.
+      targetX = Math.max(w * (cssW < 640 ? 1.18 : 0.88), (rightEdge + Math.min(140, cssW * 0.14)) * dpr)
+      const startHalf = halfWidthAt(sourceX)
+      const endHalf = halfWidthAt(targetX)
+      spread = Math.atan2(endHalf, targetX - sourceX) * 0.82
 
-      // Body of the light: crisp edge, fading across the stage.
-      ctx.filter = `blur(${1.6 * scale}px)`
-      const body = ctx.createLinearGradient(x0, 0, x1, 0)
-      body.addColorStop(0, 'rgba(255,255,255,0)')
-      body.addColorStop(0.04, 'rgba(255,255,255,0.29)')
-      body.addColorStop(0.2, 'rgba(255,255,255,0.25)')
-      body.addColorStop(0.5, 'rgba(255,255,255,0.15)')
-      body.addColorStop(0.72, 'rgba(255,255,255,0.07)')
-      body.addColorStop(0.9, 'rgba(255,255,255,0.02)')
-      body.addColorStop(1, 'rgba(255,255,255,0)')
-      ctx.fillStyle = body
-      trace(OUTER)
-      ctx.fill()
-
-      // Brighter inner rays near the source that dissolve into the body.
-      for (const ray of RAYS) {
-        ctx.filter = `blur(${ray.blur * scale}px)`
-        const core = ctx.createLinearGradient(x0, 0, x1, 0)
-        core.addColorStop(0, 'rgba(255,255,255,0)')
-        core.addColorStop(0.05, `rgba(255,255,255,${0.34 * ray.alpha})`)
-        core.addColorStop(0.2, `rgba(255,255,255,${0.16 * ray.alpha})`)
-        core.addColorStop(0.42, 'rgba(255,255,255,0.015)')
-        core.addColorStop(0.52, 'rgba(255,255,255,0)')
-        ctx.fillStyle = core
-        trace(ray.points)
-        ctx.fill()
-      }
-
-      // Soft glow where the light enters the frame.
-      ctx.filter = 'none'
-      const [sx, sy] = map([0, 390])
-      const glowX = Math.max(sx, 0)
-      const glow = ctx.createRadialGradient(glowX, sy, 0, glowX, sy, 280 * scale)
-      glow.addColorStop(0, 'rgba(255,255,255,0.2)')
-      glow.addColorStop(0.45, 'rgba(255,255,255,0.06)')
-      glow.addColorStop(1, 'rgba(255,255,255,0)')
-      ctx.fillStyle = glow
-      trace(OUTER)
+      const fade = ctx.createLinearGradient(0, 0, targetX, 0)
+      fade.addColorStop(0, 'rgba(255,255,255,0.27)')
+      fade.addColorStop(0.14, 'rgba(255,255,255,0.26)')
+      fade.addColorStop(0.35, 'rgba(255,255,255,0.19)')
+      fade.addColorStop(0.57, 'rgba(255,255,255,0.095)')
+      fade.addColorStop(0.75, 'rgba(255,255,255,0.045)')
+      fade.addColorStop(0.9, 'rgba(255,255,255,0.016)')
+      fade.addColorStop(1, 'rgba(255,255,255,0)')
+      ctx.beginPath()
+      ctx.moveTo(sourceX, sourceY - startHalf)
+      ctx.lineTo(targetX, sourceY - endHalf)
+      ctx.lineTo(targetX, sourceY + endHalf)
+      ctx.lineTo(sourceX, sourceY + startHalf)
+      ctx.closePath()
+      ctx.fillStyle = fade
       ctx.fill()
 
       // Faint film grain on the light only.
@@ -144,8 +125,8 @@ export function BeamCanvas() {
       const starRand = seeded(7)
       stars = Array.from({ length: Math.round((cssW * cssH) / 7000) }, () => {
         const big = starRand() > 0.9
-        const angle = (starRand() - 0.5) * 0.9
-        const speed = (2 + starRand() * 5) * dpr
+        const angle = starRand() * Math.PI * 2
+        const speed = (0.8 + starRand() * 2) * dpr
         return {
           x: starRand() * w, y: starRand() * h,
           r: (big ? 0.95 + starRand() * 0.35 : 0.5 + starRand() * 0.35) * dpr,
@@ -160,7 +141,7 @@ export function BeamCanvas() {
     }
 
     const paint = (t: number, dt: number) => {
-      const ctx = sky.getContext('2d')!
+      const ctx = skyCtx
       const w = sky.width
       const h = sky.height
       ctx.clearRect(0, 0, w, h)
@@ -199,8 +180,9 @@ export function BeamCanvas() {
     }
 
     const draw = () => {
-      const { width, height } = beam.getBoundingClientRect()
-      drawLight(width, height)
+      const bounds = beam.getBoundingClientRect()
+      if (!bounds.width || !bounds.height) return
+      drawLight(bounds)
       paint(0, 0)
     }
 
@@ -217,11 +199,12 @@ export function BeamCanvas() {
     if (!reduced) frame = requestAnimationFrame(loop)
     const observer = new ResizeObserver(draw)
     observer.observe(beam)
+    observer.observe(copy)
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [])
+  }, [copyRef])
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

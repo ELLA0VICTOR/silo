@@ -42,6 +42,44 @@
 .heading { font-weight: 570; letter-spacing: -0.05em; line-height: 1.02; }
 .kicker { font-size: 0.66rem; font-weight: 680; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-violet); }
 
+.silo-hero {
+  display: grid;
+  align-items: center;
+  min-block-size: 100svh;
+  padding-block: calc(79px + clamp(50px, 25svh, 162px)) clamp(46px, 9svh, 100px);
+}
+.silo-hero-title.display {
+  font-size: clamp(2.25rem, 6.2vw, 5.8rem);
+  line-height: 0.93;
+}
+.silo-hero-line { margin-block-start: 0.12em; }
+.silo-hero-intro {
+  margin-block-start: clamp(26px, 4.8svh, 44px);
+  font-size: clamp(1rem, 1.45vw, 1.28rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.silo-hero-action { margin-block-start: clamp(22px, 4.7svh, 38px); }
+.silo-hero-mark {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + clamp(4px, 0.095em, 9px));
+}
+.silo-hero-caret {
+  position: absolute;
+  inset-inline-end: -3px;
+  inset-block-end: 0;
+  inline-size: 2px;
+  block-size: clamp(7px, 0.145em, 13px);
+  border-radius: 1px;
+}
+@media (max-width: 639px) {
+  .silo-hero {
+    padding-block: calc(79px + clamp(36px, 10svh, 70px)) clamp(38px, 9svh, 76px);
+  }
+  .silo-hero-title.display { font-size: clamp(1.9rem, 9.3vw, 3.25rem); }
+}
+
 /* Scroll reveal: fade, rise and un-blur. Delay is set inline per element. */
 .reveal {
   opacity: 0;
