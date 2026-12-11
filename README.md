@@ -261,12 +261,19 @@ Two observations, recorded as expected behaviour rather than vulnerabilities: a 
 
 | Action | Transaction | Paid by |
 | --- | --- | --- |
+| **Agent reclaims expired hold (+4 tUSD), after allowlisting** | [`0x49589a45…`](https://atlantic.pharosscan.xyz/tx/0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a) | **Pharos TargetedSponsor** |
+| **Agent rates delivered job on ERC-8004, after allowlisting** | [`0xe6349239…`](https://atlantic.pharosscan.xyz/tx/0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82) | **Pharos TargetedSponsor** |
 | Reclaim expired hold (+5 tUSD) | [`0x27a2b648…a67717f`](https://atlantic.pharosscan.xyz/tx/0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f) | FaucetSponsor |
 | Rate delivered job on ERC-8004 | [`0x7f2a1617…a96a27d`](https://atlantic.pharosscan.xyz/tx/0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d) | FaucetSponsor |
 | Self-paid fallback, with consent | [`0x9e5a10b5…69dc38a0`](https://atlantic.pharosscan.xyz/tx/0x9e5a10b52288203eca84413986a48c25a995ddc341ae994a4f1cc6e469dc38a0) | Sender |
 | First sponsored transaction at nonce 0 | [`0x2b081969…f4659ef7`](https://atlantic.pharosscan.xyz/tx/0x2b0819690666147ebaffd57188d5ab5c85d8db11f121efa9f4659ef7eab4d608) | FaucetSponsor |
 | Refused but included | [`0xfc76e7a2…aca9759e`](https://atlantic.pharosscan.xyz/tx/0xfc76e7a2ef5031d0f1113218c62bb24df85f87c63e01688025042623aca9759e) | Sender (status 0) |
-| Account B control | Added when the boundary runner completes | |
+| Account B control (ChallengeSponsor) | [`0xdc605727…`](https://atlantic.pharosscan.xyz/tx/0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d) | ChallengeSponsor |
+
+Pharos allowlisted the escrow, ReputationRegistry and TestUSD on TargetedSponsor. In the full agent run ([`evidence/agent-1796981929034.json`](evidence/agent-1796981929034.json)):
+- **3 reclaims and 3 ratings were paid by TargetedSponsor.**
+- DemoSeller's demo-job writes stayed on FaucetSponsor, as routed.
+- The agent's PHRS balance was 0.013754412 before and after.
 
 All run logs and JSON reports are in [`evidence/`](evidence/).
 
@@ -378,7 +385,8 @@ Options: `--watch`, `--sandbox`, `--env`, `--key`, `--on-exhausted stop|wait|sel
 - **Why TestUSD.** The Atlantic test USDC (`0xE0BE…4ec8`) has no EIP-3009 and a restricted mint, so it cannot fund reproducible escrow payments. TestUSD implements EIP-3009 with an open test mint.
 - **Which sponsor pays.** A self-deployed sponsor must hold the registry's water level (about 20 PHRS at 1 gwei), so Silo uses Pharos's sponsors.
   - Before every write, it checks whether TargetedSponsor allowlists the target contract. If so, TargetedSponsor pays; otherwise it falls back to the permissionless FaucetSponsor.
-  - The app switches over by itself when Pharos approves a contract. Each activity entry names the sponsor that paid.
+  - The app switches over by itself when Pharos approves a contract. Pharos approved the escrow, ReputationRegistry and TestUSD on 11 Dec, so reclaims, ratings and mints are now paid by TargetedSponsor; DemoSeller's demo writes stay on FaucetSponsor.
+  - Each activity entry names the sponsor that paid.
   - The A/B/C boundary verification runs on Step 2's ChallengeSponsor.
 - **Silo's own limit.** TargetedSponsor pays for every caller and has no per-wallet quota, so Silo caps each wallet at 60 sponsored writes per rolling 24 hours.
   - The count comes from the wallet's on-chain nonce, so reloads, other devices and the CLI cannot reset it.

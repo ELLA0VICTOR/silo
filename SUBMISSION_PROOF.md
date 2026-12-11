@@ -71,7 +71,20 @@ It is skipped because Pharos has not published a race-pool sponsor yet: `racePoo
 
 ## 3. Confirmed transactions (Atlantic)
 
-### Track 3 flow
+### Track 3 flow on Pharos TargetedSponsor (after allowlisting)
+
+Pharos allowlisted the escrow, ReputationRegistry and TestUSD on TargetedSponsor `0x78e4F60a08118F57b63f063bAC296cC38a4adA66`. One unattended agent run, `npm run agent -- --sandbox --watch`, produced the rows below ([`evidence/agent-1796981929034.json`](evidence/agent-1796981929034.json)). The agent's PHRS balance was 0.013754412 before and after the run. DemoSeller is not allowlisted, so its demo-job writes in the same run were paid by FaucetSponsor.
+
+| What | Transaction | Paid by |
+| --- | --- | --- |
+| Agent reclaims expired hold #15 (+4 tUSD) | [`0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a`](https://atlantic.pharosscan.xyz/tx/0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a) | TargetedSponsor |
+| Agent reclaims expired hold #7 (+2.5 tUSD) | [`0x78bda117dd2f0540ed1a75cd3603897dc469644e7fc4ef05445af0cbf687840e`](https://atlantic.pharosscan.xyz/tx/0x78bda117dd2f0540ed1a75cd3603897dc469644e7fc4ef05445af0cbf687840e) | TargetedSponsor |
+| Agent reclaims expired hold #16 (+2.5 tUSD) | [`0x7e67bc6ce58d15c00622e45b9ec4684b128eb21f227fb6e4ed2ab4ccac840741`](https://atlantic.pharosscan.xyz/tx/0x7e67bc6ce58d15c00622e45b9ec4684b128eb21f227fb6e4ed2ab4ccac840741) | TargetedSponsor |
+| Agent rates delivered job #17 on ERC-8004 | [`0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82`](https://atlantic.pharosscan.xyz/tx/0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82) | TargetedSponsor |
+| Agent rates delivered job #8 on ERC-8004 | [`0xcb8dfd3af37f687ec3c2ce752e587c48f87cda201becc5cd899a44723747d7b0`](https://atlantic.pharosscan.xyz/tx/0xcb8dfd3af37f687ec3c2ce752e587c48f87cda201becc5cd899a44723747d7b0) | TargetedSponsor |
+| Agent rates delivered job #2 on ERC-8004 | [`0x61581133e451bf82fcad4c1ec08c5887a9a2f0ceee1349d73c060b6234f5b93c`](https://atlantic.pharosscan.xyz/tx/0x61581133e451bf82fcad4c1ec08c5887a9a2f0ceee1349d73c060b6234f5b93c) | TargetedSponsor |
+
+### Track 3 flow (earlier, FaucetSponsor)
 
 | What | Transaction | Paid by |
 | --- | --- | --- |

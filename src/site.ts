@@ -17,6 +17,8 @@ export type ProofOutcome = 'sponsored' | 'sender-paid' | 'fixture'
 
 /** Confirmed Atlantic transactions from evidence/ (warmup on 8 Dec, day-1 kill test on 10 Dec). */
 export const PROOF: { label: string; hash: string; outcome: ProofOutcome; paidBy: string; detail: string }[] = [
+  { label: 'Agent reclaims expired hold', hash: '0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a', outcome: 'sponsored', paidBy: 'TargetedSponsor', detail: '+4 tUSD · agent PHRS Δ 0 · Pharos allowlisted' },
+  { label: 'Agent rates delivered job (ERC-8004)', hash: '0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82', outcome: 'sponsored', paidBy: 'TargetedSponsor', detail: 'author = agent · agent PHRS Δ 0 · Pharos allowlisted' },
   { label: 'Reclaim expired hold', hash: '0x27a2b64825e5bf0c25bfc6b0505b1a392d5d97331ce32aa93d8c9c938a67717f', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: '+5 tUSD to buyer · buyer PHRS Δ 0' },
   { label: 'Rate delivered job (ERC-8004)', hash: '0x7f2a16175bff4c79c2e70353561deb6fe26a280fb46f2b0ba81e385bdf96a27d', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: 'author = buyer · buyer PHRS Δ 0' },
   { label: 'Mint test dollars', hash: '0xe837899c0c41c004cd0b132f182e0c72d6c2cc417ffbaeb0585f94368402e31d', outcome: 'sponsored', paidBy: 'FaucetSponsor', detail: '+20 tUSD · buyer PHRS Δ 0' },

@@ -1,0 +1,114 @@
+{
+  "agent": "silo",
+  "network": "pharos-atlantic",
+  "chainId": 688689,
+  "wallet": "0x1B5C7b483471c687eDa994730c2d352819e17200",
+  "outcome": "done",
+  "events": [
+    {
+      "at": "2026-12-11T09:35:07.089Z",
+      "type": "start",
+      "message": "agent 0x1B5C7b483471c687eDa994730c2d352819e17200 · activated=true · 0.01 of 0.01 PHRS sponsor allowance left today"
+    },
+    {
+      "at": "2026-12-11T09:35:25.407Z",
+      "type": "sponsored",
+      "message": "escrow \"Translate product catalog\": SPONSORED_SUCCESS: fee 0.000393323 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "hash": "0x2b365231d0cbce79d7423e731c8b4c380daeb03c0a0542941e89a7c1124746c6",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x2b365231d0cbce79d7423e731c8b4c380daeb03c0a0542941e89a7c1124746c6",
+      "gasLimit": "560353",
+      "sponsor": "FaucetSponsor"
+    },
+    {
+      "at": "2026-12-11T09:35:40.740Z",
+      "type": "sponsored",
+      "message": "escrow \"Label 900 images\": SPONSORED_SUCCESS: fee 0.000393616 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "hash": "0x2b16c9cc6c0cc2b1cc444c881831fbd015f92f5eb8e5011f6cfa78990f291bf7",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x2b16c9cc6c0cc2b1cc444c881831fbd015f92f5eb8e5011f6cfa78990f291bf7",
+      "gasLimit": "557156",
+      "sponsor": "FaucetSponsor"
+    },
+    {
+      "at": "2026-12-11T09:35:56.795Z",
+      "type": "sponsored",
+      "message": "escrow \"Summarize 40 SEC filings\": SPONSORED_SUCCESS: fee 0.000393712 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "hash": "0x9838a53d6aea1d770551fd67dd51a21200409cfafc149ffbb826620c8ebd55cc",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x9838a53d6aea1d770551fd67dd51a21200409cfafc149ffbb826620c8ebd55cc",
+      "gasLimit": "557399",
+      "sponsor": "FaucetSponsor"
+    },
+    {
+      "at": "2026-12-11T09:36:19.097Z",
+      "type": "sponsored",
+      "message": "seller delivers job #17 (simulated): SPONSORED_SUCCESS: fee 0.000147009 PHRS paid by 0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "hash": "0x2a0e36e478a8acb147912ed98b84056a96a3c69e2daa8aee956bb0b37988f323",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x2a0e36e478a8acb147912ed98b84056a96a3c69e2daa8aee956bb0b37988f323",
+      "gasLimit": "206234",
+      "sponsor": "FaucetSponsor"
+    },
+    {
+      "at": "2026-12-11T09:36:40.305Z",
+      "type": "sponsored",
+      "message": "reclaim job #15 (4 tUSD): SPONSORED_SUCCESS: fee 0.000070377 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x49589a4598c8f18de80e2300e6b96905e5b34df052d1d5b6b7b53f721d91e67a",
+      "gasLimit": "112092",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:37:00.744Z",
+      "type": "sponsored",
+      "message": "reclaim job #7 (2.5 tUSD): SPONSORED_SUCCESS: fee 0.000070389 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0x78bda117dd2f0540ed1a75cd3603897dc469644e7fc4ef05445af0cbf687840e",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x78bda117dd2f0540ed1a75cd3603897dc469644e7fc4ef05445af0cbf687840e",
+      "gasLimit": "112123",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:37:21.889Z",
+      "type": "sponsored",
+      "message": "reclaim job #16 (2.5 tUSD): SPONSORED_SUCCESS: fee 0.000070389 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0x7e67bc6ce58d15c00622e45b9ec4684b128eb21f227fb6e4ed2ab4ccac840741",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x7e67bc6ce58d15c00622e45b9ec4684b128eb21f227fb6e4ed2ab4ccac840741",
+      "gasLimit": "112123",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:37:49.872Z",
+      "type": "sponsored",
+      "message": "rate job #17 90/100: SPONSORED_SUCCESS: fee 0.000144616 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xe634923902ea0aad5a5d79ae19732319e0523c88da2b0dd036fc9a6c41f24f82",
+      "gasLimit": "206527",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:38:14.999Z",
+      "type": "sponsored",
+      "message": "rate job #8 90/100: SPONSORED_SUCCESS: fee 0.000144604 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0xcb8dfd3af37f687ec3c2ce752e587c48f87cda201becc5cd899a44723747d7b0",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xcb8dfd3af37f687ec3c2ce752e587c48f87cda201becc5cd899a44723747d7b0",
+      "gasLimit": "206497",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:38:43.373Z",
+      "type": "sponsored",
+      "message": "rate job #2 90/100: SPONSORED_SUCCESS: fee 0.000144604 PHRS paid by 0x78e4f60a08118f57b63f063bac296cc38a4ada66",
+      "hash": "0x61581133e451bf82fcad4c1ec08c5887a9a2f0ceee1349d73c060b6234f5b93c",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x61581133e451bf82fcad4c1ec08c5887a9a2f0ceee1349d73c060b6234f5b93c",
+      "gasLimit": "206497",
+      "sponsor": "TargetedSponsor"
+    },
+    {
+      "at": "2026-12-11T09:38:48.339Z",
+      "type": "idle",
+      "message": "nothing left to close out"
+    },
+    {
+      "at": "2026-12-11T09:38:49.032Z",
+      "type": "summary",
+      "message": "agent PHRS 0.013754412 -> 0.013754412 · tUSD 55.5 -> 55 · allowance left 0.008118858"
+    }
+  ]
+}
