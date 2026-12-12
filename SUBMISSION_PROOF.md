@@ -67,7 +67,7 @@ The runner is built (`npm run verify -- --only C --pool <address> --race A,B --s
 - It signs both requests, submits them together, and orders them by `(blockNumber, transactionIndex)`.
 - It counts approvals from balances, not from receipt status.
 
-It is skipped because Pharos has not published a race-pool sponsor yet: `racePoolSponsor` is empty in starter kit v0.20.0.
+It was not run. Pharos DevRel confirmed on 12 Dec that there is no centrally hosted race-pool sponsor and that the bonus is optional, with no effect on judging. A self-deployed pool would have to lock the protocol's sponsor water level (about 20 PHRS), far more than our test accounts hold. The runner works against any pool sponsor via `--pool`.
 
 ## 3. Confirmed transactions (Atlantic)
 

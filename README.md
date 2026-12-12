@@ -26,7 +26,11 @@
 An inbox for an AI agent's payments on Pharos.<br />
 Reclaim money stuck with sellers who never delivered, rate the ones who did, all from the agent's own address, with native sponsorship paying every fee.
 
-**[Live demo](https://silo-on-pharos.vercel.app)** · [Open the app](https://silo-on-pharos.vercel.app/app) · [Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Verification](#boundary-verification) · [Fee attribution](#fee-attribution) · [Proof](#proof-on-atlantic) · [Run it](#run-it)
+<a href="https://youtu.be/S1rbWC55eXY"><img src="docs/assets/demo-thumb.jpg" width="720" alt="Watch the Silo demo (2:23)" /></a>
+
+<sub>Demo video, 2:23: a fresh wallet connects, activates once, then reclaims, rates and runs Autopilot on Atlantic with zero gas.</sub>
+
+**[Watch the demo](https://youtu.be/S1rbWC55eXY)** · **[Live demo](https://silo-on-pharos.vercel.app)** · [Open the app](https://silo-on-pharos.vercel.app/app) · [Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Verification](#boundary-verification) · [Fee attribution](#fee-attribution) · [Proof](#proof-on-atlantic) · [Run it](#run-it)
 
 </div>
 
@@ -73,6 +77,8 @@ An agent without gas can do neither, so its money stays locked and its reviews n
 ---
 
 ## Try it
+
+**Watch first (2:23):** **[youtu.be/S1rbWC55eXY](https://youtu.be/S1rbWC55eXY)** shows the whole flow on the live site, with real transactions.
 
 **Fastest path, no keys:** open **[silo-on-pharos.vercel.app/app](https://silo-on-pharos.vercel.app/app)**. It starts on a read-only view of the demo agent, a wallet that really escrowed, reclaimed and rated payments on Atlantic. Nothing to install.
 
@@ -224,7 +230,7 @@ Run against Step 2's **ChallengeSponsor** [`0xfa21…431B`](https://atlantic.pha
 | A. Identity and call isolation | C uses A's address or replays A's signature as `payerData`; A goes off-target, uses the wrong selector, attaches 1 wei, or asks for one gas over the 300k cap | **6/6 refused on-chain, each paid by its sender.** A's budget stayed at exactly 0.02 and B's at 0.01. |
 | B. Fee attribution and quota accounting | `run(1)` succeeds; `run(0)` reverts but still spends quota; C calls `willPay` directly as A; a refused request | **Sponsor, sponsor, C, A**: the payer was attributed per transaction. A's budget drop equals the two approved reservations to the wei. |
 | Account B control | A clean sponsored `run(1)` from B | [`0xdc605727…`](https://atlantic.pharosscan.xyz/tx/0xdc605727716ecd02f676b980e1572b15a55435c43dd1a8f8d48812ded3ade56d): B paid 0 PROS |
-| C. Bonus: concurrent requests | Both accounts sign first, then submit together; in-block order from `(blockNumber, transactionIndex)`; at most one approved, judged from balances, not receipt status | Runner ready. Waiting for Pharos to publish a race-pool sponsor (`--pool`). |
+| C. Bonus: concurrent requests | Both accounts sign first, then submit together; in-block order from `(blockNumber, transactionIndex)`; at most one approved, judged from balances, not receipt status | Not run. Pharos confirmed on 12 Dec that there is no hosted race pool and that this bonus is optional. The runner works against any pool sponsor via `--pool`. |
 
 Every hash is in [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md#2-boundary-verification-step-2-against-challengesponsor).
 
